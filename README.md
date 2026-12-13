@@ -39,7 +39,7 @@ self-documenting: run it with `--help`.
 
 ## Status
 
-The current version is 0.1.0. Releases are tags named
+The current version is 0.1.1. Releases are tags named
 `mdi-convert-<version>-<12-digit commit>` on the `dist` branch, with binaries for:
 
 - macOS, Apple silicon (arm64)
@@ -215,11 +215,13 @@ dated log of how each source was used is
 
 ## Licence
 
-mdi-convert's `Cargo.toml` declares no `license`. Each release's licence
-record carries mdi-convert's own line with the identifier
-`LicenseRef-mdi-convert-private`; its text is in [`LICENSES/`](LICENSES/) and
-reads "mdi-convert. All rights reserved. No licence to this software is
-granted." That text covers mdi-convert's own code only. The third-party
-components compiled into each binary are under their own licences, named in
-`entries.tsv`, with their notices and licence texts in each release's
-`third-party/` directory.
+mdi-convert is licensed under either of the [Apache License, Version 2.0](LICENSE-APACHE)
+or the [MIT license](LICENSE-MIT), at your option (`MIT OR Apache-2.0`), from
+0.1.1 on; earlier releases carried no licence. Unless you explicitly state
+otherwise, any contribution intentionally submitted for inclusion in this work
+by you, as defined in the Apache-2.0 license, shall be dual licensed as above,
+without any additional terms or conditions.
+
+The third-party components compiled into each binary are under their own
+licences, named in `entries.tsv`, with their notices and licence texts in each
+release's `third-party/` directory.
