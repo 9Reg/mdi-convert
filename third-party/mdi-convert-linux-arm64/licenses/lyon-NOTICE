@@ -1,0 +1,8 @@
+lyon, in kurbo 0.13.1
+
+kurbo 0.13.1's SVG arc conversion (src/svg.rs, "heavily adapted from https://github.com/nical/lyon")
+is adapted from lyon, Copyright (c) 2013 Nicolas Silva, available under MIT OR Apache-2.0.
+
+lyon's MIT text is lyon-LICENSE-MIT beside this file: LICENSE-MIT of lyon's repository at tag
+v0.13.1 (commit 542cadfad62604d9a46bbb726f496df751bf7e88),
+https://raw.githubusercontent.com/nical/lyon/542cadfad62604d9a46bbb726f496df751bf7e88/LICENSE-MIT

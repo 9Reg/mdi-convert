@@ -1,0 +1,24 @@
+resvg, in krilla 0.8.2
+
+krilla 0.8.2's src/content.rs holds the function content_draw_path ("Taken from resvg"; the path
+fill and stroke every vector mark goes through), which is code from resvg, subject to the Mozilla
+Public License, version 2.0 (MPL-2.0). The licence applies to the file, and the file is compiled
+into this binary.
+
+The file is modified by mdi-convert's patch to krilla (vendor/krilla-0.8.2.patch): the patch adds
+an import and the function draw_stencil. content_draw_path itself is unchanged from krilla 0.8.2 as
+published on crates.io (https://crates.io/crates/krilla/0.8.2).
+
+The Source Code Form of the covered file, src/content.rs as mdi-convert compiles it (modified by
+the patch), is resvg-krilla-content.rs beside this file, byte for byte; the build checks that.
+The same file is in krilla-0.8.2-patched.tar.gz in source/ of the release repository. resvg's files
+carry MPL-2.0's notice and no copyright line:
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+resvg was MPL-2.0 up to 0.44.0 (it is Apache-2.0 OR MIT since 0.45.0); krilla's NOTICE.md says the
+code is "available under the MPL license". The MPL-2.0 text is resvg-LICENSE.txt beside this file:
+LICENSE.txt of resvg's repository at tag v0.44.0 (commit ebb3984ef00afd9dc0b493a38f5b163baa41c4d5),
+https://raw.githubusercontent.com/linebender/resvg/ebb3984ef00afd9dc0b493a38f5b163baa41c4d5/LICENSE.txt

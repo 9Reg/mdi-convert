@@ -1,0 +1,18 @@
+Stack Overflow answer 55292215, in write-fonts 0.48.1
+
+write-fonts 0.48.1's MultiZip (src/util.rs, "Adapted from https://stackoverflow.com/a/55292215")
+is adapted from the answer https://stackoverflow.com/a/55292215 by Shepmaster
+(https://stackoverflow.com/users/155423/shepmaster), posted 2019-03-22, licensed under the Creative
+Commons Attribution-ShareAlike 4.0 International licence (CC BY-SA 4.0). It was adapted by the
+write-fonts authors (Google's fontations).
+
+The licence text is stackoverflow-55292215-legalcode.txt beside this file: CC BY-SA 4.0's legal
+code from Creative Commons' cc-legal-tools-data repository at commit
+826555da0ca72638982991429a9c2a48de3ddb65,
+https://raw.githubusercontent.com/creativecommons/cc-legal-tools-data/826555da0ca72638982991429a9c2a48de3ddb65/docs/licenses/by-sa/4.0/legalcode.txt
+(also https://creativecommons.org/licenses/by-sa/4.0/legalcode).
+
+The adapted code, as in write-fonts 0.48.1 and as compiled into this binary, stays under CC BY-SA
+4.0 and is offered under it; nothing in this record restricts it. mdi-convert's own licence text
+(mdi-convert-LicenseRef-mdi-convert-private.txt) covers mdi-convert's own code only, not this code
+or any other third-party component in this record.

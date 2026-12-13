@@ -1,0 +1,10 @@
+wide, in tiny-skia 0.12.0
+
+tiny-skia 0.12.0's SIMD types (src/wide/*.rs, "Based on https://github.com/Lokathor/wide (Zlib)")
+are based on wide, Copyright (c) 2020 Daniel "Lokathor" Gee., under the Zlib licence (wide is
+offered as Zlib OR Apache-2.0 OR MIT; tiny-skia names Zlib). Altered from the original by
+tiny-skia's authors.
+
+The Zlib text is wide-LICENSE-ZLIB.txt beside this file: LICENSE-ZLIB.txt of wide's repository at
+tag v1.8.0 (commit af1f0e869cbd7873695a5ce91ad4f136c412c108),
+https://raw.githubusercontent.com/Lokathor/wide/af1f0e869cbd7873695a5ce91ad4f136c412c108/LICENSE-ZLIB.txt

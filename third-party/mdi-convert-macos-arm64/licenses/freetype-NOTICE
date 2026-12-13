@@ -1,0 +1,23 @@
+FreeType, in skrifa 0.42.1 and read-fonts 0.39.2
+
+Portions of this software are copyright © 2024 The FreeType Project (www.freetype.org). All rights reserved.
+
+This software is based in part on the work of the FreeType Team.
+
+skrifa 0.42.1 (Google's fontations) ports parts of FreeType: the TrueType bytecode interpreter
+(src/outline/glyf/hint, from ttinterp.c and ftcalc.c), the autohinter (src/outline/autohint, from
+autofit) and the CFF hinter (src/outline/cff/hint.rs, from psaux/pshints.c). read-fonts 0.39.2
+ports the PostScript/CFF charstring interpreter and number parser (src/ps/cs.rs, which cites
+psaux/psintrp.c operator by operator, and src/ps/num.rs, from cff/cffparse.c; also src/ps/transform.rs
+from base/ftcalc.c and cff/cffobjs.c, and the other files of src/ps/), the TrueType bytecode decoder
+and opcode table (src/tables/glyf/bytecode/, from ttinterp.c) and parts of variation handling
+(src/tables/variations.rs, from ttgxvar.c). skrifa also takes from FreeType in
+src/outline/glyf/mod.rs, src/outline/glyf/outline.rs, src/outline/cff/mod.rs,
+src/outline/hint_reliant.rs, src/metrics.rs, src/instance.rs and src/charmap.rs. All of it is
+compiled into this binary.
+
+FreeType is copyright 1996-2024 David Turner, Robert Wilhelm, and Werner Lemberg, and is offered
+under the FreeType License (FTL) or the GNU GPL version 2; this binary takes the FreeType License,
+whose text is freetype-FTL.TXT beside this file: docs/FTL.TXT of FreeType's repository at tag
+VER-2-13-3 (commit 42608f77f20749dd6ddc9e0536788eaad70ea4b5),
+https://gitlab.freedesktop.org/freetype/freetype/-/raw/42608f77f20749dd6ddc9e0536788eaad70ea4b5/docs/FTL.TXT

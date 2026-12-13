@@ -1,0 +1,9 @@
+ttf-parser, in read-fonts 0.39.2
+
+read-fonts 0.39.2's resolve_coords_len (src/tables/glyf.rs, "taken from ttf_parser") is code from
+ttf-parser, Copyright (c) 2018 Yevhenii Reizner, available under MIT OR Apache-2.0. (subsetter's
+own NOTICE, shipped with its line, covers the ttf-parser code in subsetter.)
+
+ttf-parser's MIT text is ttf-parser-LICENSE-MIT beside this file: LICENSE-MIT of ttf-parser's repository at
+tag v0.25.1 (commit 56c33b910b03ca152f78363ec471c5dfd97c3069),
+https://raw.githubusercontent.com/harfbuzz/ttf-parser/56c33b910b03ca152f78363ec471c5dfd97c3069/LICENSE-MIT

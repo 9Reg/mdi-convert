@@ -1,0 +1,10 @@
+Ryu (C), in ryu 1.0.23
+
+ryu 1.0.23 is a line-by-line port of Ulf Adams' Ryu in C (https://github.com/ulfjack/ryu),
+Copyright 2018 Ulf Adams, available under Apache-2.0 OR BSL-1.0 (the licence ryu itself declares).
+Ryu has no NOTICE file.
+
+The texts are ryu-c-LICENSE-Apache2 and ryu-c-LICENSE-Boost beside this file: LICENSE-Apache2 and
+LICENSE-Boost of Ryu's repository at tag v2.0 (commit 72e18e8d14d4392a4a3261f37cde248e4fbedbec),
+https://raw.githubusercontent.com/ulfjack/ryu/72e18e8d14d4392a4a3261f37cde248e4fbedbec/LICENSE-Apache2
+https://raw.githubusercontent.com/ulfjack/ryu/72e18e8d14d4392a4a3261f37cde248e4fbedbec/LICENSE-Boost

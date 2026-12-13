@@ -1,0 +1,245 @@
+mdi-convert 0.1.0
+commit          e5b005f70c09734aa43812b39a1ca6f885d096b9
+
+mdi-convert is private (LicenseRef-mdi-convert-private, spec 0003 §9): all rights reserved;
+its own source archive is named on its line but not in source/.
+That covers mdi-convert's own code only: every other component is under its own licence.
+
+Toolchain (each checked against its pin):
+  rustc           rustc 1.98.1 (48a229cea 2026-09-01)
+  cargo           cargo 1.98.1 (797e8a9bc 2026-08-05)
+  zig             0.13.0 (clang version 18.1.6 (https://github.com/ziglang/zig-bootstrap 98bc6bf4fc4009888d33941daf6b600d20a42a56))
+  cargo-zigbuild  0.23.4
+
+Binaries:
+  mdi-convert/macos-arm64/mdi-convert  aarch64-apple-darwin  sha256 8652cafec974cbf8fb82de17d50b0fbb301441a62ca8f5aee67f18eec515b7ec
+  mdi-convert/linux-x86-64/mdi-convert  x86_64-unknown-linux-musl  sha256 0be1bc7d6c7d13c3948c0fd672556f65e032c485117101c508e5472ccdef9a50
+  mdi-convert/linux-arm64/mdi-convert  aarch64-unknown-linux-musl  sha256 c1c72c2b2aec41af9353d8d9ed50cd7a4f84b3431cf1fc0be170fd652a5a52d8
+
+Link evidence (spec 0003 §6): zig's final link, replayed, gave a byte-identical binary.
+Linux: no dynamic section (readelf -d); ld.lld replayed with -Map; the map's per-input
+byte counts are below (0 = given to the linker, contributed nothing).
+macOS: zig's own Mach-O linker writes no map, so bytes per input are not counted (-);
+zig's compiler-rt is shown 0 because the replay with it emptied was byte-identical too.
+The system libraries it loads are part of macOS: named here, not shipped.
+
+macos-arm64 (aarch64-apple-darwin): 75 entries
+  Loads dynamically (system, not shipped): /usr/lib/libiconv.2.dylib, /usr/lib/libcharset.1.dylib, /usr/lib/libSystem.B.dylib
+  Rust standard library line covers: alloc, core, panic_unwind, rustc-std-workspace-alloc, rustc-std-workspace-core, std, std_detect, unwind
+  Compiled in: 12 of 12 Liberation faces; krilla ICC profiles sGrey-v2-magic.icc, sGrey-v4.icc, sRGB-v2-magic.icc, sRGB-v4.icc
+  crate arrayref                                                     -
+  crate arrayvec                                                     -
+  crate base64                                                       -
+  crate bitflags                                                     -
+  crate bumpalo                                                      -
+  crate bytemuck                                                     -
+  crate cfg-if                                                       -
+  crate crc32fast                                                    -
+  crate equivalent                                                   -
+  crate errno                                                        -
+  crate flate2                                                       -
+  crate float-cmp                                                    -
+  crate font-types                                                   -
+  crate hashbrown                                                    -
+  crate indexmap                                                     -
+  crate itoa                                                         -
+  crate krilla                                                       -
+  crate kurbo                                                        -
+  crate libc                                                         -
+  crate log                                                          -
+  crate mdi-convert                                                  -
+  crate memchr                                                       -
+  crate miniz_oxide                                                  -
+  crate num-traits                                                   -
+  crate pdf-writer                                                   -
+  crate polycool                                                     -
+  crate read-fonts                                                   -
+  crate rustc-hash                                                   -
+  crate rustix                                                       -
+  crate ryu                                                          -
+  crate simd-adler32                                                 -
+  crate siphasher                                                    -
+  crate skrifa                                                       -
+  crate smallvec                                                     -
+  crate stable_deref_trait                                           -
+  crate strict-num                                                   -
+  crate subsetter                                                    -
+  crate tiny-skia                                                    -
+  crate tiny-skia-path                                               -
+  crate write-fonts                                                  -
+  crate xmp-writer                                                   -
+  crate yoke                                                         -
+  crate zerofrom                                                     -
+  crate zune-core                                                    -
+  crate zune-jpeg                                                    -
+  mdi-convert objects                                                -
+  rust sysroot addr2line                                             -
+  rust sysroot adler2                                                -
+  rust sysroot alloc                                                 -
+  rust sysroot cfg-if                                                -
+  rust sysroot compiler_builtins                                     -
+  rust sysroot core                                                  -
+  rust sysroot gimli                                                 -
+  rust sysroot hashbrown                                             -
+  rust sysroot libc                                                  -
+  rust sysroot memchr                                                -
+  rust sysroot miniz_oxide                                           -
+  rust sysroot object                                                -
+  rust sysroot panic_unwind                                          -
+  rust sysroot rustc-demangle                                        -
+  rust sysroot rustc-std-workspace-alloc                             -
+  rust sysroot rustc-std-workspace-core                              -
+  rust sysroot std                                                   -
+  rust sysroot std_detect                                            -
+  rust sysroot unwind                                                -
+  rustc symbols.o                                                    -
+  system /usr/lib/libSystem.B.dylib (dynamic, not shipped)           -
+  system /usr/lib/libcharset.1.dylib (dynamic, not shipped)          -
+  system /usr/lib/libiconv.2.dylib (dynamic, not shipped)            -
+  zig libcompiler_rt.a                                               0
+
+linux-x86-64 (x86_64-unknown-linux-musl): 74 entries, musl __libc_version 1.2.5
+  Rust standard library line covers: alloc, core, panic_unwind, rustc-std-workspace-alloc, rustc-std-workspace-core, std, std_detect, unwind
+  Compiled in: 12 of 12 Liberation faces; krilla ICC profiles sGrey-v2-magic.icc, sGrey-v4.icc, sRGB-v2-magic.icc, sRGB-v4.icc
+  crate arrayref                                  0
+  crate arrayvec                                 93
+  crate base64                                 1652
+  crate bitflags                                  0
+  crate bumpalo                                 279
+  crate bytemuck                                254
+  crate cfg-if                                    0
+  crate crc32fast                                 0
+  crate equivalent                                0
+  crate flate2                                 2588
+  crate float-cmp                                 0
+  crate font-types                              837
+  crate hashbrown                               146
+  crate indexmap                                  0
+  crate itoa                                    583
+  crate krilla                               697782
+  crate kurbo                                  2907
+  crate log                                     212
+  crate mdi-convert                         5930242
+  crate memchr                                13911
+  crate miniz_oxide                           51300
+  crate num-traits                                0
+  crate pdf-writer                           155924
+  crate polycool                                144
+  crate read-fonts                           102820
+  crate rustc-hash                                0
+  crate ryu                                   14918
+  crate simd-adler32                           1021
+  crate siphasher                                 0
+  crate skrifa                               632220
+  crate smallvec                                  0
+  crate stable_deref_trait                        0
+  crate strict-num                                0
+  crate subsetter                            220216
+  crate tiny-skia                            221491
+  crate tiny-skia-path                        44277
+  crate write-fonts                          322009
+  crate xmp-writer                            47555
+  crate yoke                                      0
+  crate zerofrom                                  0
+  crate zune-core                               781
+  crate zune-jpeg                             35226
+  mdi-convert objects                         27165
+  rust sysroot addr2line                       1155
+  rust sysroot adler2                          1044
+  rust sysroot alloc                           5723
+  rust sysroot cfg-if                             0
+  rust sysroot compiler_builtins               4007
+  rust sysroot core                           84244
+  rust sysroot gimli                           7690
+  rust sysroot hashbrown                        168
+  rust sysroot libc                               0
+  rust sysroot memchr                           942
+  rust sysroot miniz_oxide                    11665
+  rust sysroot object                           205
+  rust sysroot panic_unwind                     802
+  rust sysroot rustc-demangle                 27721
+  rust sysroot rustc-std-workspace-alloc          0
+  rust sysroot rustc-std-workspace-core           0
+  rust sysroot std                           237988
+  rust sysroot std_detect                      1792
+  rust sysroot unwind                             0
+  rustc symbols.o                                 0
+  zig libcompiler_rt.a                            0
+  zig libunwind.a                             23434
+  zig musl crt1.o                                57
+  zig musl crti.o                                 2
+  zig musl crtn.o                                 4
+  zig musl libc.a                             60118
+
+linux-arm64 (aarch64-unknown-linux-musl): 74 entries, musl __libc_version 1.2.5
+  Rust standard library line covers: alloc, core, panic_unwind, rustc-std-workspace-alloc, rustc-std-workspace-core, std, std_detect, unwind
+  Compiled in: 12 of 12 Liberation faces; krilla ICC profiles sGrey-v2-magic.icc, sGrey-v4.icc, sRGB-v2-magic.icc, sRGB-v4.icc
+  crate arrayref                                  0
+  crate arrayvec                                103
+  crate base64                                 1344
+  crate bitflags                                  0
+  crate bumpalo                                 305
+  crate bytemuck                                277
+  crate cfg-if                                    0
+  crate crc32fast                                 0
+  crate equivalent                                0
+  crate flate2                                 2753
+  crate float-cmp                                 0
+  crate font-types                              999
+  crate hashbrown                               188
+  crate indexmap                                  0
+  crate itoa                                    672
+  crate krilla                               631607
+  crate kurbo                                  2528
+  crate log                                     236
+  crate mdi-convert                         5664639
+  crate memchr                                 7980
+  crate miniz_oxide                           44629
+  crate num-traits                                0
+  crate pdf-writer                           163530
+  crate polycool                                160
+  crate read-fonts                           111676
+  crate rustc-hash                                0
+  crate ryu                                   14860
+  crate simd-adler32                           1088
+  crate siphasher                                 0
+  crate skrifa                               529263
+  crate smallvec                                  0
+  crate stable_deref_trait                        0
+  crate strict-num                                0
+  crate subsetter                            184326
+  crate tiny-skia                            161525
+  crate tiny-skia-path                        39368
+  crate write-fonts                          258821
+  crate xmp-writer                            45013
+  crate yoke                                      0
+  crate zerofrom                                  0
+  crate zune-core                               776
+  crate zune-jpeg                             29915
+  mdi-convert objects                         23410
+  rust sysroot addr2line                       1308
+  rust sysroot adler2                           680
+  rust sysroot alloc                           6474
+  rust sysroot cfg-if                             0
+  rust sysroot compiler_builtins               8677
+  rust sysroot core                           80758
+  rust sysroot gimli                           7905
+  rust sysroot hashbrown                        188
+  rust sysroot libc                               0
+  rust sysroot memchr                             0
+  rust sysroot miniz_oxide                    11045
+  rust sysroot object                           836
+  rust sysroot panic_unwind                     889
+  rust sysroot rustc-demangle                 28015
+  rust sysroot rustc-std-workspace-alloc          0
+  rust sysroot rustc-std-workspace-core           0
+  rust sysroot std                           216810
+  rust sysroot std_detect                         0
+  rust sysroot unwind                             0
+  rustc symbols.o                                 0
+  zig libcompiler_rt.a                            0
+  zig libunwind.a                             22565
+  zig musl crt1.o                                72
+  zig musl crti.o                                16
+  zig musl crtn.o                                16
+  zig musl libc.a                             61534

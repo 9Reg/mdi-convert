@@ -1,0 +1,8 @@
+HarfBuzz, in write-fonts 0.48.1
+
+write-fonts 0.48.1's table packing (src/graph.rs, src/graph/splitting.rs and its submodules:
+subtable splitting, space assignment, subgraph isolation) is adapted from HarfBuzz's hb-repacker.
+HarfBuzz is under the "Old MIT" licence (SPDX MIT-Modern-Variant); its copyright lines are in
+harfbuzz-COPYING beside this file: COPYING of HarfBuzz's repository at commit
+5d543d64222c6ce45332d0c188790f90691ef112 (the commit write-fonts cites),
+https://raw.githubusercontent.com/harfbuzz/harfbuzz/5d543d64222c6ce45332d0c188790f90691ef112/COPYING
