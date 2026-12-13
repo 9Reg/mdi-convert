@@ -1,0 +1,1287 @@
+diff --git a/Cargo.toml b/Cargo.toml
+index 9895fed..315143c 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -35,11 +35,14 @@ repository = "https://github.com/LaurenzV/krilla"
+ [features]
+ comemo = ["dep:comemo"]
+ default = [
++    "image-decoders",
+     "raster-images",
+     "simple-text",
+ ]
+ pdf = ["dep:hayro-write"]
+-raster-images = [
++raster-images = []
++image-decoders = [
++    "raster-images",
+     "dep:png",
+     "dep:zune-jpeg",
+     "dep:gif",
+@@ -85,6 +88,8 @@ optional = true
+ 
+ [dependencies.flate2]
+ version = "1.1.0"
++features = ["rust_backend"]
++default-features = false
+ 
+ [dependencies.float-cmp]
+ version = "0.9.0"
+diff --git a/src/configure/version.rs b/src/configure/version.rs
+index d16b09e..f6d0aee 100644
+--- a/src/configure/version.rs
++++ b/src/configure/version.rs
+@@ -85,7 +85,7 @@ impl PdfVersion {
+     #[cfg(feature = "raster-images")]
+     pub(crate) fn supports_bit_depth(&self, bits_per_component: BitsPerComponent) -> bool {
+         match bits_per_component {
+-            BitsPerComponent::Eight => true,
++            BitsPerComponent::One | BitsPerComponent::Eight => true,
+             BitsPerComponent::Sixteen => *self >= PdfVersion::Pdf15,
+         }
+     }
+diff --git a/src/content.rs b/src/content.rs
+index dd5b1cb..8d36c7a 100644
+--- a/src/content.rs
++++ b/src/content.rs
+@@ -19,7 +19,7 @@ use crate::geom::{Point, Rect, Transform};
+ use crate::graphics::color::{Color, ColorSpace};
+ use crate::graphics::graphics_state::{ExtGState, GraphicsStates};
+ #[cfg(feature = "raster-images")]
+-use crate::graphics::image::Image;
++use crate::graphics::image::{Image, Stencil};
+ use crate::graphics::mask::Mask;
+ use crate::graphics::paint::{Fill, FillRule, InnerPaint, LineCap, LineJoin, Paint, Stroke};
+ use crate::graphics::shading_function::{
+@@ -965,6 +965,46 @@ impl ContentBuilder {
+         );
+     }
+ 
++    #[cfg(feature = "raster-images")]
++    pub(crate) fn draw_stencil(
++        &mut self,
++        stencil: Stencil,
++        size: Size,
++        fill: &Fill,
++        sc: &mut SerializeContext,
++        chunk_container: &mut ChunkContainer,
++    ) {
++        let bounds = Rect::from_xywh(0.0, 0.0, size.width(), size.height()).unwrap();
++
++        self.apply_isolated_op(
++            |sb, _, _| {
++                sb.expand_bbox(bounds);
++
++                // See the comment in `draw_path`.
++                if !matches!(fill.paint.0, InnerPaint::Pattern(_)) {
++                    sb.set_fill_opacity(fill.opacity);
++                }
++            },
++            move |sb, sc, chunk_container| {
++                // The fill is relative to the current transform, not to the unit square of
++                // the stencil, so it must be set before scaling.
++                sb.content_set_fill_properties(bounds, fill, sc, chunk_container);
++
++                let image_name = sb.rd_builder.register_resource(resource::XObject::new(
++                    sc.register_image(chunk_container, stencil.into_image()),
++                ));
++
++                // Scale the stencil from 1x1 to the actual dimensions.
++                let transform =
++                    Transform::from_row(size.width(), 0.0, 0.0, -size.height(), 0.0, size.height());
++                sb.content.transform(transform.to_pdf_transform());
++                sb.content.x_object(image_name.to_pdf_name());
++            },
++            sc,
++            chunk_container,
++        );
++    }
++
+     pub(crate) fn draw_shading(
+         &mut self,
+         shading: &ShadingFunction,
+diff --git a/src/graphics/image.rs b/src/graphics/image.rs
+index 22a68ca..efc01ab 100644
+--- a/src/graphics/image.rs
++++ b/src/graphics/image.rs
+@@ -7,16 +7,22 @@
+ //! - GIF
+ //! - WEBP
+ //! - Custom image formats via [`CustomImage`]
++//! - Streams that are already compressed via [`Image::from_encoded`] and
++//!   [`Stencil::from_encoded`]
+ 
+-use std::fmt::{Debug, Formatter};
++use std::fmt::{Debug, Display, Formatter};
+ use std::hash::{Hash, Hasher};
++#[cfg(feature = "image-decoders")]
+ use std::io::Cursor;
+ use std::ops::DerefMut;
+ use std::sync::Arc;
+ 
+ use pdf_writer::{Finish, Name, Ref};
++#[cfg(feature = "image-decoders")]
+ use png::{BitDepth, ColorType, Transformations};
++#[cfg(feature = "image-decoders")]
+ use zune_jpeg::zune_core::colorspace::ColorSpace;
++#[cfg(feature = "image-decoders")]
+ use zune_jpeg::JpegDecoder;
+ 
+ use crate::chunk_container::ChunkContainer;
+@@ -37,6 +43,9 @@ pub enum BitsPerComponent {
+     Eight,
+     /// Sixteen bits per component.
+     Sixteen,
++    /// One bit per component. Only supported for images that are already encoded,
++    /// see [`Image::from_encoded`].
++    One,
+ }
+ 
+ impl BitsPerComponent {
+@@ -44,6 +53,7 @@ impl BitsPerComponent {
+         match self {
+             BitsPerComponent::Eight => 8,
+             BitsPerComponent::Sixteen => 16,
++            BitsPerComponent::One => 1,
+         }
+     }
+ }
+@@ -77,6 +87,7 @@ impl ImageColorspace {
+     }
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ impl TryFrom<ColorSpace> for ImageColorspace {
+     type Error = ();
+ 
+@@ -100,15 +111,23 @@ struct SampledRepr {
+     bits_per_component: BitsPerComponent,
+ }
+ 
++#[cfg_attr(not(feature = "image-decoders"), allow(dead_code))]
+ struct JpegRepr {
+     data: Data,
+     bits_per_component: BitsPerComponent,
+     invert_cmyk: bool,
+ }
+ 
++struct EncodedRepr {
++    data: Data,
++    format: EncodedFormat,
++}
++
++#[cfg_attr(not(feature = "image-decoders"), allow(dead_code))]
+ enum Repr {
+     Sampled(SampledRepr),
+     Jpeg(JpegRepr),
++    Encoded(EncodedRepr),
+ }
+ 
+ impl Repr {
+@@ -116,6 +135,7 @@ impl Repr {
+         match self {
+             Repr::Sampled(s) => s.bits_per_component,
+             Repr::Jpeg(j) => j.bits_per_component,
++            Repr::Encoded(e) => e.format.bits_per_component(),
+         }
+     }
+ }
+@@ -154,6 +174,7 @@ struct ImageRepr {
+     metadata: ImageMetadata,
+     sip: u128,
+     interpolate: bool,
++    stencil: bool,
+ }
+ 
+ impl ImageRepr {
+@@ -198,6 +219,7 @@ pub struct Image(Arc<ImageRepr>);
+ 
+ impl Image {
+     /// Create a new bitmap image from a `.png` file.
++    #[cfg(feature = "image-decoders")]
+     pub fn from_png(data: Data, interpolate: bool) -> Result<Image, String> {
+         let hash = data.as_ref().sip_hash();
+         let metadata = png_metadata(data.as_ref())?;
+@@ -207,10 +229,12 @@ impl Image {
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
+         })))
+     }
+ 
+     /// Create a new bitmap image from a `.jpg` file.
++    #[cfg(feature = "image-decoders")]
+     pub fn from_jpeg(data: Data, interpolate: bool) -> Result<Image, String> {
+         let hash = data.as_ref().sip_hash();
+         let metadata = jpeg_metadata(data.as_ref())?;
+@@ -220,11 +244,13 @@ impl Image {
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
+         })))
+     }
+ 
+     /// Create a new bitmap image from a `.jpg` file with custom ICC profile.
+     #[doc(hidden)]
++    #[cfg(feature = "image-decoders")]
+     pub fn from_jpeg_with_icc(
+         data: Data,
+         icc_profile: Option<Data>,
+@@ -241,10 +267,12 @@ impl Image {
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
+         })))
+     }
+ 
+     /// Create a new bitmap image from a `.gif` file.
++    #[cfg(feature = "image-decoders")]
+     pub fn from_gif(data: Data, interpolate: bool) -> Result<Image, String> {
+         let hash = data.as_ref().sip_hash();
+         let metadata = gif_metadata(data.as_ref())?;
+@@ -254,12 +282,14 @@ impl Image {
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
+         })))
+     }
+ 
+     /// Create a new bitmap image from a `.webp` file.
+     ///
+     /// Returns `None` if krilla was unable to parse the file.
++    #[cfg(feature = "image-decoders")]
+     pub fn from_webp(data: Data, interpolate: bool) -> Result<Image, String> {
+         let hash = data.as_ref().sip_hash();
+         let metadata = webp_metadata(data.as_ref())?;
+@@ -269,6 +299,7 @@ impl Image {
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
+         })))
+     }
+ 
+@@ -277,6 +308,10 @@ impl Image {
+     /// Panics if the dimensions of the image and the length of the
+     /// data doesn't match.
+     pub fn from_custom<T: CustomImage>(image: T, interpolate: bool) -> Result<Image, String> {
++        if image.bits_per_component() == BitsPerComponent::One {
++            return Err("image has an unsupported bit-depth".to_string());
++        }
++
+         let hash = (image.clone(), interpolate).sip_hash();
+         let metadata = ImageMetadata {
+             size: image.size(),
+@@ -313,6 +348,7 @@ impl Image {
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
+         })))
+     }
+ 
+@@ -329,8 +365,7 @@ impl Image {
+ 
+         Self(Arc::new(ImageRepr {
+             inner: Deferred::new(move || {
+-                let (color_channel, alpha_channel, bits_per_component) =
+-                    handle_u8_image(&data, ColorSpace::RGBA);
++                let (color_channel, alpha_channel, bits_per_component) = handle_rgba8_image(&data);
+ 
+                 Ok(Repr::Sampled(SampledRepr {
+                     color_channel,
+@@ -341,9 +376,54 @@ impl Image {
+             metadata,
+             sip: hash,
+             interpolate: false,
++            stencil: false,
+         }))
+     }
+ 
++    /// Create a new image from a stream that is already compressed.
++    ///
++    /// `data` is written to the PDF as it is. It must be a zlib stream that
++    /// inflates to exactly `decoded_len` bytes: the rows from top to bottom, in the
++    /// layout that is documented for each [`EncodedFormat`]. The stream is not
++    /// inflated here, so only its header and its length are checked.
++    pub fn from_encoded(
++        data: Data,
++        width: u32,
++        height: u32,
++        format: EncodedFormat,
++        decoded_len: u64,
++    ) -> Result<Image, EncodedImageError> {
++        Self::new_encoded(data, width, height, format, decoded_len, false)
++    }
++
++    fn new_encoded(
++        data: Data,
++        width: u32,
++        height: u32,
++        format: EncodedFormat,
++        decoded_len: u64,
++        stencil: bool,
++    ) -> Result<Image, EncodedImageError> {
++        check_encoded(data.as_ref(), width, height, format, decoded_len)?;
++
++        let hash = (data.clone(), width, height, format, stencil).sip_hash();
++        let metadata = ImageMetadata {
++            has_alpha: false,
++            size: (width, height),
++            bits_per_component: format.bits_per_component(),
++            color_space: format.color_space(),
++            icc: None,
++        };
++
++        Ok(Self(Arc::new(ImageRepr {
++            inner: Deferred::new(move || Ok(Repr::Encoded(EncodedRepr { data, format }))),
++            metadata,
++            sip: hash,
++            interpolate: false,
++            stencil,
++        })))
++    }
++
+     /// Return the size of the image.
+     pub fn size(&self) -> (u32, u32) {
+         self.0.size()
+@@ -401,7 +481,8 @@ impl Image {
+ 
+         let serialize_settings = sc.serialize_settings().clone();
+ 
+-        let cs = {
++        // A stencil is painted in the current color and has no color space of its own.
++        let cs = (!self.0.stencil).then(|| {
+             let cs = match self.color_space() {
+                 ImageColorspace::Rgb => {
+                     rgb::color_space(sc.serialize_settings().no_device_cs).into()
+@@ -419,7 +500,7 @@ impl Image {
+             };
+ 
+             sc.register_colorspace(chunk_container, cs)
+-        };
++        });
+ 
+         let supports_bit_depth = sc
+             .serialize_settings()
+@@ -427,7 +508,7 @@ impl Image {
+             .version()
+             .supports_bit_depth(self.0.metadata.bits_per_component);
+         let location = sc.location;
+-        let mut chunk = sc.new_chunk();
++        let chunk_settings = sc.chunk_settings();
+ 
+         let chunk = Deferred::new(move || {
+             if !supports_bit_depth {
+@@ -441,29 +522,11 @@ impl Image {
+                 .as_ref()
+                 .map_err(|e| KrillaError::Image(self.clone(), location, e.clone()))?;
+ 
+-            let alpha_mask = match repr {
++            let mask_stream = match repr {
+                 Repr::Sampled(sampled) => sampled.alpha_channel.as_ref().map(|mask_data| {
+-                    let soft_mask_id = soft_mask_id.unwrap();
+-                    let mask_stream = FilterStreamBuilder::new_from_deflated(mask_data)
+-                        .finish(&serialize_settings);
+-                    let mut s_mask = chunk.image_xobject(soft_mask_id, mask_stream.encoded_data());
+-                    mask_stream.write_filters(s_mask.deref_mut().deref_mut());
+-                    s_mask.width(self.size().0 as i32);
+-                    s_mask.height(self.size().1 as i32);
+-                    s_mask.pair(
+-                        Name(b"ColorSpace"),
+-                        // Mask color space must be device gray -- see Table 145.
+-                        DEVICE_GRAY.to_pdf_name(),
+-                    );
+-
+-                    if self.0.interpolate {
+-                        s_mask.interpolate(true);
+-                    }
+-
+-                    s_mask.bits_per_component(repr.bits_per_component().as_u8() as i32);
+-                    soft_mask_id
++                    FilterStreamBuilder::new_from_deflated(mask_data).finish(&serialize_settings)
+                 }),
+-                Repr::Jpeg(_) => None,
++                Repr::Jpeg(_) | Repr::Encoded(_) => None,
+             };
+ 
+             let filter_stream = match repr {
+@@ -471,17 +534,59 @@ impl Image {
+                     .finish(&serialize_settings),
+                 Repr::Jpeg(j) => FilterStreamBuilder::new_from_jpeg_data(j.data.as_ref())
+                     .finish(&serialize_settings),
++                Repr::Encoded(e) => FilterStreamBuilder::new_from_deflated(e.data.as_ref())
++                    .finish(&serialize_settings),
+             };
+ 
++            let mask_len = mask_stream.as_ref().map_or(0, |m| m.encoded_data().len());
++            let mut chunk = SerializeContext::new_stream_chunk(
++                chunk_settings,
++                filter_stream.encoded_data().len().saturating_add(mask_len),
++            );
++
++            let alpha_mask = mask_stream.map(|mask_stream| {
++                let soft_mask_id = soft_mask_id.unwrap();
++                let mut s_mask = chunk.image_xobject(soft_mask_id, mask_stream.encoded_data());
++                mask_stream.write_filters(s_mask.deref_mut().deref_mut());
++                s_mask.width(self.size().0 as i32);
++                s_mask.height(self.size().1 as i32);
++                s_mask.pair(
++                    Name(b"ColorSpace"),
++                    // Mask color space must be device gray -- see Table 145.
++                    DEVICE_GRAY.to_pdf_name(),
++                );
++
++                if self.0.interpolate {
++                    s_mask.interpolate(true);
++                }
++
++                s_mask.bits_per_component(repr.bits_per_component().as_u8() as i32);
++                soft_mask_id
++            });
++
+             let mut image_x_object = chunk.image_xobject(root_ref, filter_stream.encoded_data());
+             filter_stream.write_filters(image_x_object.deref_mut().deref_mut());
++            if let Repr::Encoded(e) = repr {
++                if e.format.has_predictor() {
++                    filter_stream.write_png_predictor(
++                        image_x_object.deref_mut().deref_mut(),
++                        self.color_space().num_components(),
++                        e.format.bits_per_component().as_u8(),
++                        self.size().0 as i32,
++                    );
++                }
++            }
+             image_x_object.width(self.size().0 as i32);
+             image_x_object.height(self.size().1 as i32);
+ 
+             if let Some(icc_ref) = icc_ref {
+                 image_x_object.pair(Name(b"ColorSpace"), icc_ref);
+-            } else {
++            } else if let Some(cs) = cs {
+                 set_colorspace(cs, image_x_object.deref_mut());
++            } else {
++                image_x_object.image_mask(true);
++                // Paint where the bit is 1.
++                image_x_object.decode([1.0, 0.0]);
+             }
+ 
+             if self.0.interpolate {
+@@ -513,8 +618,159 @@ impl Image {
+     }
+ }
+ 
++/// An image of one bit per pixel that is painted in the current fill instead of having
++/// colors of its own. The pixels whose bit is 0 are left unpainted.
++///
++/// This type is cheap to hash and clone, but expensive to create.
++#[derive(Debug, Hash, Eq, PartialEq, Clone)]
++pub struct Stencil(Image);
++
++impl Stencil {
++    /// Create a new stencil from a stream that is already compressed.
++    ///
++    /// `data` is as for [`Image::from_encoded`] with the format
++    /// [`EncodedFormat::Luma1`], but a bit of 1 means that the pixel is painted.
++    pub fn from_encoded(
++        data: Data,
++        width: u32,
++        height: u32,
++        decoded_len: u64,
++    ) -> Result<Stencil, EncodedImageError> {
++        Image::new_encoded(data, width, height, EncodedFormat::Luma1, decoded_len, true)
++            .map(Stencil)
++    }
++
++    /// Return the size of the stencil.
++    pub fn size(&self) -> (u32, u32) {
++        self.0.size()
++    }
++
++    pub(crate) fn into_image(self) -> Image {
++        self.0
++    }
++}
++
++/// The layout of an image that is already encoded.
++#[derive(Debug, Hash, Eq, PartialEq, Copy, Clone)]
++pub enum EncodedFormat {
++    /// RGB with eight bits per component. Each row is preceded by the byte of its PNG filter.
++    Rgb8,
++    /// Grayscale with eight bits per pixel. Each row is preceded by the byte of its PNG filter.
++    Luma8,
++    /// Grayscale with one bit per pixel, where 1 is white. The leftmost pixel of a row is in the
++    /// highest bit, and each row is padded to a whole byte. There are no filter bytes.
++    Luma1,
++}
++
++impl EncodedFormat {
++    fn bits_per_component(&self) -> BitsPerComponent {
++        match self {
++            EncodedFormat::Rgb8 | EncodedFormat::Luma8 => BitsPerComponent::Eight,
++            EncodedFormat::Luma1 => BitsPerComponent::One,
++        }
++    }
++
++    fn color_space(&self) -> ImageColorspace {
++        match self {
++            EncodedFormat::Rgb8 => ImageColorspace::Rgb,
++            EncodedFormat::Luma8 | EncodedFormat::Luma1 => ImageColorspace::Luma,
++        }
++    }
++
++    fn has_predictor(&self) -> bool {
++        match self {
++            EncodedFormat::Rgb8 | EncodedFormat::Luma8 => true,
++            EncodedFormat::Luma1 => false,
++        }
++    }
++
++    /// The length of an image once decoded. Can't overflow for sides of up to `i32::MAX`.
++    fn decoded_len(&self, width: u32, height: u32) -> u64 {
++        let bits = u64::from(width)
++            * u64::from(self.color_space().num_components())
++            * u64::from(self.bits_per_component().as_u8());
++
++        u64::from(height) * (bits.div_ceil(8) + u64::from(self.has_predictor()))
++    }
++}
++
++/// An error while creating an image that is already encoded.
++#[derive(Debug, PartialEq, Eq, Copy, Clone)]
++pub enum EncodedImageError {
++    /// A side of the image is zero or larger than `i32::MAX`.
++    Size,
++    /// The size and the format of the image require a different decoded length, which is
++    /// the one given here.
++    DecodedLength(u64),
++    /// The stream doesn't start with the header of a zlib stream without a dictionary.
++    Header,
++    /// The stream is longer than `i32::MAX` bytes, the most a PDF stream can have here.
++    TooLong,
++    /// The stream is too short to possibly inflate to the decoded length.
++    TooShort,
++}
++
++impl Display for EncodedImageError {
++    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
++        match self {
++            EncodedImageError::Size => write!(f, "a side of the image is zero or too large"),
++            EncodedImageError::DecodedLength(expected) => {
++                write!(f, "the decoded length of the image should be {expected}")
++            }
++            EncodedImageError::Header => write!(f, "the image data isn't a zlib stream"),
++            EncodedImageError::TooLong => write!(f, "the image data is too long"),
++            EncodedImageError::TooShort => write!(f, "the image data is too short"),
++        }
++    }
++}
++
++impl std::error::Error for EncodedImageError {}
++
++fn check_encoded(
++    data: &[u8],
++    width: u32,
++    height: u32,
++    format: EncodedFormat,
++    decoded_len: u64,
++) -> Result<(), EncodedImageError> {
++    const MAX: u32 = i32::MAX as u32;
++    // Deflate needs at least two bits for 258 bytes.
++    const MAX_RATIO: u64 = 1032;
++
++    if width == 0 || height == 0 || width > MAX || height > MAX {
++        return Err(EncodedImageError::Size);
++    }
++
++    let expected = format.decoded_len(width, height);
++    if decoded_len != expected {
++        return Err(EncodedImageError::DecodedLength(expected));
++    }
++
++    match *data {
++        // See RFC 1950: deflate with a window of up to 32 KiB, no preset dictionary.
++        [cmf, flg, ..]
++            if cmf & 0x0f == 8
++                && cmf >> 4 <= 7
++                && u16::from_be_bytes([cmf, flg]) % 31 == 0
++                && flg & 0x20 == 0 => {}
++        _ => return Err(EncodedImageError::Header),
++    }
++
++    if data.len() > MAX as usize {
++        return Err(EncodedImageError::TooLong);
++    }
++
++    if (data.len() as u64) < decoded_len.div_ceil(MAX_RATIO) {
++        return Err(EncodedImageError::TooShort);
++    }
++
++    Ok(())
++}
++
++#[cfg(feature = "image-decoders")]
+ const PNG_TRANSFORMATIONS: Transformations = Transformations::EXPAND;
+ 
++#[cfg(feature = "image-decoders")]
+ fn png_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+     let cursor = Cursor::new(data);
+     let mut decoder = png::Decoder::new(cursor);
+@@ -555,6 +811,7 @@ fn png_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+     })
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ fn decode_png(data: &[u8]) -> Result<Repr, String> {
+     let cursor = Cursor::new(data);
+     let mut decoder = png::Decoder::new(cursor);
+@@ -589,6 +846,7 @@ fn decode_png(data: &[u8]) -> Result<Repr, String> {
+     }))
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ fn jpeg_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+     let reader = Cursor::new(data);
+     let mut decoder = JpegDecoder::new(reader);
+@@ -621,6 +879,7 @@ fn jpeg_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+     })
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ fn decode_jpeg(data: Data) -> Result<Repr, String> {
+     let reader = Cursor::new(data.as_ref());
+     let mut decoder = JpegDecoder::new(reader);
+@@ -651,6 +910,7 @@ fn decode_jpeg(data: Data) -> Result<Repr, String> {
+     }
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ fn decode_gif(data: Data) -> Result<Repr, String> {
+     let mut decoder = gif::DecodeOptions::new();
+     decoder.set_color_output(gif::ColorOutput::RGBA);
+@@ -672,6 +932,7 @@ fn decode_gif(data: Data) -> Result<Repr, String> {
+     }))
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ fn gif_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+     let size = imagesize::blob_size(data).map_err(|e| e.to_string().to_ascii_lowercase())?;
+ 
+@@ -685,6 +946,7 @@ fn gif_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+     })
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ fn webp_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+     let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(data))
+         .map_err(|e| e.to_string().to_ascii_lowercase())?;
+@@ -704,6 +966,7 @@ fn webp_metadata(data: &[u8]) -> Result<ImageMetadata, String> {
+     })
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ fn decode_webp(data: Data) -> Result<Repr, String> {
+     let mut decoder = image_webp::WebPDecoder::new(std::io::Cursor::new(data.as_ref()))
+         .map_err(|e| e.to_string().to_ascii_lowercase())?;
+@@ -728,6 +991,23 @@ fn decode_webp(data: Data) -> Result<Repr, String> {
+     }))
+ }
+ 
++fn handle_rgba8_image(data: &[u8]) -> (Vec<u8>, Option<Vec<u8>>, BitsPerComponent) {
++    let mut alphas = Vec::with_capacity(data.len() / 4);
++    let mut buf = Vec::with_capacity(data.len() * 3 / 4);
++    data.chunks_exact(4).for_each(|data| {
++        buf.extend_from_slice(&data[0..3]);
++        alphas.push(data[3]);
++    });
++    let color_channel = deflate_encode(&buf);
++    let alpha_channel = alphas
++        .iter()
++        .any(|v| *v != 255)
++        .then(|| deflate_encode(&alphas));
++
++    (color_channel, alpha_channel, BitsPerComponent::Eight)
++}
++
++#[cfg(feature = "image-decoders")]
+ fn handle_u8_image(data: &[u8], cs: ColorSpace) -> (Vec<u8>, Option<Vec<u8>>, BitsPerComponent) {
+     let mut alphas = if cs.has_alpha() {
+         Vec::with_capacity(data.len() / cs.num_components())
+@@ -737,14 +1017,7 @@ fn handle_u8_image(data: &[u8], cs: ColorSpace) -> (Vec<u8>, Option<Vec<u8>>, Bi
+ 
+     let color_channel = match cs {
+         ColorSpace::RGB => deflate_encode(data),
+-        ColorSpace::RGBA => {
+-            let mut buf = Vec::with_capacity(data.len() * 3 / 4);
+-            data.chunks_exact(4).for_each(|data| {
+-                buf.extend_from_slice(&data[0..3]);
+-                alphas.push(data[3]);
+-            });
+-            deflate_encode(&buf)
+-        }
++        ColorSpace::RGBA => return handle_rgba8_image(data),
+         ColorSpace::Luma => deflate_encode(data),
+         ColorSpace::LumaA => {
+             let mut buf = Vec::with_capacity(data.len() / 2);
+@@ -767,6 +1040,7 @@ fn handle_u8_image(data: &[u8], cs: ColorSpace) -> (Vec<u8>, Option<Vec<u8>>, Bi
+     (color_channel, alpha_channel, BitsPerComponent::Eight)
+ }
+ 
++#[cfg(feature = "image-decoders")]
+ fn handle_u16_image(data: &[u8], cs: ColorSpace) -> (Vec<u8>, Option<Vec<u8>>, BitsPerComponent) {
+     let mut alphas = if cs.has_alpha() {
+         Vec::with_capacity(data.len() / cs.num_components())
+diff --git a/src/graphics/tiling_pattern.rs b/src/graphics/tiling_pattern.rs
+index e26f1d8..b0b2430 100644
+--- a/src/graphics/tiling_pattern.rs
++++ b/src/graphics/tiling_pattern.rs
+@@ -79,8 +79,6 @@ impl Cacheable for TilingPattern {
+         chunk_container: &mut ChunkContainer,
+         root_ref: Ref,
+     ) {
+-        let mut chunk = sc.new_chunk();
+-
+         for validation_error in self.stream.validation_errors {
+             sc.register_validation_error(validation_error);
+         }
+@@ -90,6 +88,10 @@ impl Cacheable for TilingPattern {
+             &sc.serialize_settings(),
+         )
+         .finish(&sc.serialize_settings());
++        let mut chunk = SerializeContext::new_stream_chunk(
++            sc.chunk_settings(),
++            pattern_stream.encoded_data().len(),
++        );
+         let mut tiling_pattern = chunk.tiling_pattern(root_ref, pattern_stream.encoded_data());
+         pattern_stream.write_filters(tiling_pattern.deref_mut().deref_mut());
+ 
+diff --git a/src/graphics/xobject.rs b/src/graphics/xobject.rs
+index 28d6f38..7c5397e 100644
+--- a/src/graphics/xobject.rs
++++ b/src/graphics/xobject.rs
+@@ -67,8 +67,6 @@ impl Cacheable for XObject {
+         chunk_container: &mut ChunkContainer,
+         root_ref: Ref,
+     ) {
+-        let mut chunk = sc.new_chunk();
+-
+         for validation_error in &self.0.stream.validation_errors {
+             sc.register_validation_error(validation_error.clone());
+         }
+@@ -102,6 +100,10 @@ impl Cacheable for XObject {
+             &serialize_settings,
+         )
+         .finish(&serialize_settings);
++        let mut chunk = SerializeContext::new_stream_chunk(
++            sc.chunk_settings(),
++            x_object_stream.encoded_data().len(),
++        );
+         let mut x_object = chunk.form_xobject(root_ref, x_object_stream.encoded_data());
+         x_object_stream.write_filters(x_object.deref_mut().deref_mut());
+ 
+diff --git a/src/interchange/metadata.rs b/src/interchange/metadata.rs
+index 18dde72..5bb2589 100644
+--- a/src/interchange/metadata.rs
++++ b/src/interchange/metadata.rs
+@@ -24,6 +24,7 @@ pub struct Metadata {
+     pub(crate) document_id: Option<String>,
+     pub(crate) language: Option<String>,
+     pub(crate) creation_date: Option<DateTime>,
++    pub(crate) modification_date: Option<DateTime>,
+     pub(crate) text_direction: Option<TextDirection>,
+     pub(crate) page_layout: Option<PageLayout>,
+ }
+@@ -101,6 +102,13 @@ impl Metadata {
+         self
+     }
+ 
++    /// The modification date of the document. If not specified, the creation date
++    /// will be used.
++    pub fn modification_date(mut self, modification_date: DateTime) -> Self {
++        self.modification_date = Some(modification_date);
++        self
++    }
++
+     /// A document ID.
+     ///
+     /// This attribute will be used as an identifier for identifying
+@@ -128,10 +136,14 @@ impl Metadata {
+             || self.keywords.is_some()
+             || self.authors.is_some()
+             || self.creator.is_some()
+-            || self.creation_date.is_some()
++            || self.modified().is_some()
+             || self.description.is_some()
+     }
+ 
++    fn modified(&self) -> Option<DateTime> {
++        self.modification_date.or(self.creation_date)
++    }
++
+     pub(crate) fn serialize_xmp_metadata(
+         &self,
+         xmp: &mut XmpWriter,
+@@ -195,9 +207,14 @@ impl Metadata {
+             xmp.language([LangId(lang)]);
+         }
+ 
+-        if let Some(date) = self.creation_date.map(xmp_date) {
+-            xmp.modify_date(date);
+-            xmp.create_date(date);
++        let modified = self.modified().map(xmp_date);
++
++        if let Some(modified) = modified {
++            xmp.modify_date(modified);
++        }
++
++        if let (Some(created), Some(modified)) = (self.creation_date.map(xmp_date), modified) {
++            xmp.create_date(created);
+ 
+             if sc
+                 .serialize_settings()
+@@ -209,7 +226,7 @@ impl Metadata {
+ 
+                 saved
+                     .action(xmp_writer::ResourceEventAction::Saved)
+-                    .when(date);
++                    .when(created);
+ 
+                 if !sc
+                     .serialize_settings()
+@@ -225,7 +242,7 @@ impl Metadata {
+ 
+                 converted
+                     .action(xmp_writer::ResourceEventAction::Converted)
+-                    .when(date);
++                    .when(modified);
+ 
+                 if let Some(creator) = &self.creator {
+                     converted.software_agent(creator);
+@@ -288,8 +305,11 @@ impl Metadata {
+                 }
+             }
+ 
+-            if let Some(date_time) = self.creation_date {
++            if let Some(date_time) = self.modified() {
+                 document_info.modified_date(pdf_date(date_time));
++            }
++
++            if let Some(date_time) = self.creation_date {
+                 document_info.creation_date(pdf_date(date_time));
+             }
+         }
+@@ -316,6 +336,8 @@ pub struct DateTime {
+     /// The minute offset from UTC (0-59). Will carry over the sign from
+     /// `utc_offset_hour`.
+     pub(crate) utc_offset_minute: u8,
++    /// Whether the relationship to UTC is unknown.
++    pub(crate) without_utc_offset: bool,
+ }
+ 
+ impl DateTime {
+@@ -332,6 +354,7 @@ impl DateTime {
+             second: None,
+             utc_offset_hour: None,
+             utc_offset_minute: 0,
++            without_utc_offset: false,
+         }
+     }
+ 
+@@ -371,11 +394,12 @@ impl DateTime {
+     }
+ 
+     /// Add the offset from UTC in hours. If not specified, the time will be
+-    /// assumed to be local to the viewer's time zone. It will be clamped within
+-    /// the range -23-23.
++    /// assumed to be in UTC, unless [`Self::without_utc_offset`] is used. It will
++    /// be clamped within the range -23-23.
+     #[inline]
+     pub fn utc_offset_hour(mut self, hour: i8) -> Self {
+         self.utc_offset_hour = Some(hour.clamp(-23, 23));
++        self.without_utc_offset = false;
+         self
+     }
+ 
+@@ -386,25 +410,41 @@ impl DateTime {
+         self.utc_offset_minute = minute.min(59);
+         self
+     }
++
++    /// Write the date without an offset from UTC, for a local time whose time zone
++    /// isn't known. This removes an offset that was set before.
++    #[inline]
++    pub fn without_utc_offset(mut self) -> Self {
++        self.utc_offset_hour = None;
++        self.utc_offset_minute = 0;
++        self.without_utc_offset = true;
++        self
++    }
+ }
+ 
+ /// Converts a datetime to a pdf-writer date.
+ pub(crate) fn pdf_date(date_time: DateTime) -> pdf_writer::Date {
+     // We always assume a full date with all fields because for some reason
+     // Acrobat doesn't like PDF/A-1 files without everything set.
+-    pdf_writer::Date::new(date_time.year)
++    let date = pdf_writer::Date::new(date_time.year)
+         .month(date_time.month.unwrap_or(1))
+         .day(date_time.day.unwrap_or(1))
+         .hour(date_time.hour.unwrap_or(0))
+         .minute(date_time.minute.unwrap_or(0))
+-        .second(date_time.second.unwrap_or(0))
+-        .utc_offset_hour(date_time.utc_offset_hour.unwrap_or(0))
++        .second(date_time.second.unwrap_or(0));
++
++    if date_time.without_utc_offset {
++        return date;
++    }
++
++    date.utc_offset_hour(date_time.utc_offset_hour.unwrap_or(0))
+         .utc_offset_minute(date_time.utc_offset_minute)
+ }
+ 
+ /// Converts a datetime to an xmp-writer datetime.
+ fn xmp_date(datetime: DateTime) -> xmp_writer::DateTime {
+     let timezone = match (datetime.utc_offset_hour, datetime.utc_offset_minute) {
++        _ if datetime.without_utc_offset => None,
+         (Some(h), m) => Some(Timezone::Local {
+             hour: h,
+             minute: m as i8,
+diff --git a/src/page.rs b/src/page.rs
+index e132577..43d3792 100644
+--- a/src/page.rs
++++ b/src/page.rs
+@@ -353,13 +353,17 @@ impl InternalPage {
+         let stream_ref = sc.new_ref();
+         let serialize_settings = sc.serialize_settings().clone();
+         let stream_resources = std::mem::take(&mut stream.resource_dictionary);
+-        let mut chunk = sc.new_chunk();
++        let chunk_settings = sc.chunk_settings();
+ 
+         let stream_chunk = Deferred::new(move || {
+             let page_stream =
+                 FilterStreamBuilder::new_from_content_stream(&stream.content, &serialize_settings)
+                     .finish(&serialize_settings.clone());
+ 
++            let mut chunk = SerializeContext::new_stream_chunk(
++                chunk_settings,
++                page_stream.encoded_data().len(),
++            );
+             let mut stream = chunk.stream(stream_ref, page_stream.encoded_data());
+             page_stream.write_filters(stream.deref_mut());
+ 
+diff --git a/src/serialize.rs b/src/serialize.rs
+index eca1657..cbd2ab0 100644
+--- a/src/serialize.rs
++++ b/src/serialize.rs
+@@ -389,11 +389,19 @@ impl SerializeContext {
+         Pdf::with_settings_and_capacity(self.chunk_settings, capacity)
+     }
+ 
+-    #[cfg(feature = "pdf")]
+     pub(crate) fn chunk_settings(&self) -> Settings {
+         self.chunk_settings
+     }
+ 
++    /// Create a new chunk with room for streams of `len` bytes in total and for what is
++    /// written around them, so that the buffer isn't reallocated while the streams are in it.
++    ///
++    /// Use [`Self::chunk_settings`] for `settings`. This isn't a method, because some
++    /// chunks are created when the context is no longer at hand.
++    pub(crate) fn new_stream_chunk(settings: Settings, len: usize) -> Chunk {
++        Chunk::with_settings_and_capacity(settings, len.saturating_add(1024))
++    }
++
+     #[cfg(feature = "pdf")]
+     pub(crate) fn embed_pdf_pages(&mut self, pdf: &PdfDocument, page_indices: &[usize]) {
+         for page_idx in page_indices {
+diff --git a/src/stream.rs b/src/stream.rs
+index 3d98a4d..7c9293b 100644
+--- a/src/stream.rs
++++ b/src/stream.rs
+@@ -29,6 +29,12 @@ use std::ops::DerefMut;
+ 
+ use flate2::write::ZlibEncoder;
+ use flate2::Compression;
++#[cfg(feature = "raster-images")]
++use pdf_writer::types::Predictor;
++#[cfg(feature = "raster-images")]
++use pdf_writer::writers::DecodeParms;
++#[cfg(feature = "raster-images")]
++use pdf_writer::Null;
+ use pdf_writer::{Array, Dict, Name};
+ 
+ use crate::chunk_container::ChunkContainer;
+@@ -335,6 +341,44 @@ impl FilterStream<'_> {
+             }
+         }
+     }
++
++    /// Write the parameters of a flate filter whose data has been encoded with PNG filters.
++    #[cfg(feature = "raster-images")]
++    pub(crate) fn write_png_predictor<'b, T>(
++        &self,
++        mut dict: T,
++        colors: u8,
++        bits_per_component: u8,
++        columns: i32,
++    ) where
++        T: DerefMut<Target = Dict<'b>>,
++    {
++        let write = |mut parms: DecodeParms| {
++            parms
++                .predictor(Predictor::PngOptimum)
++                .colors(i32::from(colors))
++                .bits_per_component(i32::from(bits_per_component))
++                .columns(columns);
++        };
++
++        match &self.filters {
++            StreamFilters::None => {}
++            StreamFilters::Single(_) => {
++                write(dict.deref_mut().insert(Name(b"DecodeParms")).start());
++            }
++            StreamFilters::Multiple(filters) => {
++                let mut array = dict.deref_mut().insert(Name(b"DecodeParms")).array();
++
++                // One entry for each filter, in the same order as in `write_filters`.
++                for filter in filters.iter().rev() {
++                    match filter {
++                        StreamFilter::Flate => write(array.push().start()),
++                        _ => array.push().primitive(Null),
++                    }
++                }
++            }
++        }
++    }
+ }
+ 
+ #[cfg_attr(feature = "comemo", comemo::memoize)]
+diff --git a/src/surface.rs b/src/surface.rs
+index fe8afaa..1e73423 100644
+--- a/src/surface.rs
++++ b/src/surface.rs
+@@ -19,7 +19,7 @@ use crate::graphic::Graphic;
+ use crate::graphics::blend::BlendMode;
+ use crate::graphics::graphics_state::ExtGState;
+ #[cfg(feature = "raster-images")]
+-use crate::graphics::image::Image;
++use crate::graphics::image::{Image, Stencil};
+ use crate::graphics::mask::Mask;
+ use crate::graphics::paint::{Fill, FillRule, Stroke};
+ use crate::graphics::shading_function::ShadingFunction;
+@@ -532,6 +532,18 @@ impl<'a> Surface<'a> {
+             .draw_image(image, size, self.sc, self.chunk_container);
+     }
+ 
++    #[cfg(feature = "raster-images")]
++    /// Draw a new stencil in the current fill, or in black if no fill is set.
++    pub fn draw_stencil(&mut self, stencil: Stencil, size: Size) {
++        self.bd.get_mut().draw_stencil(
++            stencil,
++            size,
++            self.fill.as_ref().unwrap_or(&Fill::default()),
++            self.sc,
++            self.chunk_container,
++        );
++    }
++
+     /// Draw a new graphic.
+     ///
+     /// Drawing the same graphic multiple times is very cheap in terms of
+diff --git a/src/text/cid.rs b/src/text/cid.rs
+index 2c52127..5d454f2 100644
+--- a/src/text/cid.rs
++++ b/src/text/cid.rs
+@@ -191,8 +191,6 @@ impl CIDFont {
+         root_ref: Ref,
+     ) -> KrillaResult<()> {
+         let chunk = &mut chunk_container.non_stream.fonts;
+-        let mut stream_chunk = sc.new_chunk();
+-
+         let cid_ref = sc.new_ref();
+         let descriptor_ref = sc.new_ref();
+         let cmap_ref = sc.new_ref();
+@@ -299,6 +297,33 @@ impl CIDFont {
+         width_writer.finish();
+         cid.finish();
+ 
++        let cmap = {
++            let mut cmap = UnicodeCmap::new(CMAP_NAME, SYSTEM_INFO);
++
++            // For the .notdef glyph, it's fine if no mapping exists, since it is included
++            // even if it was not referenced in the text.
++            for g in 1..self.glyph_remapper.num_gids() {
++                let entry = self.cmap_entries.get(&g);
++                write_cmap_entry(&self.font, entry, sc, &mut cmap, g);
++            }
++
++            cmap
++        };
++
++        let cmap_stream = cmap.finish();
++        let cmap_stream =
++            FilterStreamBuilder::new_from_content_stream(&cmap_stream, &sc.serialize_settings())
++                .finish(&sc.serialize_settings());
++
++        // The CIDSet compresses to almost nothing, so it doesn't need any extra room.
++        let mut stream_chunk = SerializeContext::new_stream_chunk(
++            sc.chunk_settings(),
++            font_stream
++                .encoded_data()
++                .len()
++                .saturating_add(cmap_stream.encoded_data().len()),
++        );
++
+         // The only reason we write this in the first place is that PDF/A-1b requires
+         // a CIDSet.
+         if !sc.serialize_settings().pdf_version().deprecates_cid_set() {
+@@ -342,7 +367,12 @@ impl CIDFont {
+                 to_pdf_units(global_bbox.right()),
+                 to_pdf_units(global_bbox.bottom()),
+             )
+-            .unwrap()
++            .ok_or_else(|| {
++                KrillaError::Font(
++                    self.font.clone(),
++                    "font has an invalid bounding box".to_string(),
++                )
++            })?
+         }
+         .to_pdf_rect();
+ 
+@@ -375,23 +405,6 @@ impl CIDFont {
+ 
+         font_descriptor.finish();
+ 
+-        let cmap = {
+-            let mut cmap = UnicodeCmap::new(CMAP_NAME, SYSTEM_INFO);
+-
+-            // For the .notdef glyph, it's fine if no mapping exists, since it is included
+-            // even if it was not referenced in the text.
+-            for g in 1..self.glyph_remapper.num_gids() {
+-                let entry = self.cmap_entries.get(&g);
+-                write_cmap_entry(&self.font, entry, sc, &mut cmap, g);
+-            }
+-
+-            cmap
+-        };
+-
+-        let cmap_stream = cmap.finish();
+-        let cmap_stream =
+-            FilterStreamBuilder::new_from_content_stream(&cmap_stream, &sc.serialize_settings())
+-                .finish(&sc.serialize_settings());
+         let mut cmap = stream_chunk.cmap(cmap_ref, cmap_stream.encoded_data());
+         cmap_stream.write_filters(cmap.deref_mut().deref_mut());
+         cmap.writing_mode(WMode::Horizontal);
+@@ -427,7 +440,7 @@ pub(crate) fn base_font_name<T: Hash>(font: &Font, data: &T) -> String {
+ 
+     let postscript_name = font.postscript_name().unwrap_or("unknown");
+     let max_len = 127 - REST_LEN;
+-    let trimmed = &postscript_name[..postscript_name.len().min(max_len)];
++    let trimmed = &postscript_name[..postscript_name.floor_char_boundary(max_len)];
+     let subset_tag = subset_tag(&data);
+ 
+     format!("{subset_tag}+{trimmed}")
+diff --git a/src/text/font.rs b/src/text/font.rs
+index 3d3ad7b..b910643 100644
+--- a/src/text/font.rs
++++ b/src/text/font.rs
+@@ -13,7 +13,7 @@ use yoke::{Yoke, Yokeable};
+ 
+ use crate::geom::Rect;
+ use crate::text::GlyphId;
+-use crate::util::Prehashed;
++use crate::util::{Prehashed, SipHashable};
+ use crate::Data;
+ 
+ /// An OpenType font. Can be a TrueType, OpenType font or a TrueType collection.
+@@ -207,11 +207,16 @@ impl Deref for YokeData {
+ /// information, such as the font name and the checksum, and has this instead.
+ /// This is much faster, and since we also include the checksum, the odds of two
+ /// different fonts ending up with the same hash is pretty much zero.
++///
++/// The checksum is the one stored in `head`, which a font that was changed
++/// does not have to update, so a 128-bit hash of the whole data is included
++/// too. It is computed once, when the font is created.
+ #[derive(Debug, Hash, Eq, PartialEq)]
+ pub(crate) struct FontInfo {
+     index: u32,
+     checksum: u32,
+     data_len: usize,
++    data_hash: u128,
+     // `location` is derived from `var_coords`, but we need to store `var_coords` it explicitly
+     // so we can later pass it to the subsetter.
+     var_coords: Vec<(Tag, FiniteF32)>,
+@@ -240,11 +245,8 @@ struct Repr {
+ 
+ impl Hash for Repr {
+     fn hash<H: Hasher>(&self, state: &mut H) {
+-        // We assume that if the font info is distinct, the font itself is distinct as well. This
+-        // doesn't have to be the case: while the font does have a checksum, it's "only" a
+-        // u32. The proper way would be to hash the whole font data, but this is just too expensive.
+-        // However, the odds of the checksum AND all font metrics (including font name) being the same
+-        // with the font being different is diminishingly low.
++        // The font info includes a hash of the whole font data, computed once when the font
++        // was created, so two fonts that differ in any byte are distinct.
+         self.font_info.hash(state);
+     }
+ }
+@@ -258,6 +260,7 @@ impl FontInfo {
+                 .map(|i| (skrifa::Tag::new(i.0.get()), i.1)),
+         );
+         let data_len = data.len();
++        let data_hash = data.sip_hash();
+         let checksum = font_ref.head().ok()?.checksum_adjustment();
+         let num_glyphs = font_ref.glyph_names().num_glyphs();
+ 
+@@ -313,6 +316,7 @@ impl FontInfo {
+         Some(FontInfo {
+             index,
+             data_len,
++            data_hash,
+             checksum,
+             var_coords: var_coords
+                 .iter()
+diff --git a/src/text/glyph/mod.rs b/src/text/glyph/mod.rs
+index 83d3f55..066aa78 100644
+--- a/src/text/glyph/mod.rs
++++ b/src/text/glyph/mod.rs
+@@ -5,7 +5,7 @@ use crate::geom::Transform;
+ use crate::surface::Surface;
+ use crate::text::Font;
+ 
+-#[cfg(feature = "raster-images")]
++#[cfg(feature = "image-decoders")]
+ pub(crate) mod bitmap;
+ pub(crate) mod colr;
+ pub(crate) mod outline;
+@@ -48,10 +48,10 @@ pub(crate) fn draw_color_glyph(
+     let drawn = colr::draw_glyph(font.clone(), context_color, glyph, surface)
+         .or_else(|| svg::draw_glyph(font.clone(), context_color, glyph, surface))
+         .or_else(|| {
+-            #[cfg(feature = "raster-images")]
++            #[cfg(feature = "image-decoders")]
+             let res = bitmap::draw_glyph(font.clone(), glyph, surface);
+ 
+-            #[cfg(not(feature = "raster-images"))]
++            #[cfg(not(feature = "image-decoders"))]
+             let res = None;
+ 
+             res
+@@ -66,9 +66,9 @@ pub(crate) fn draw_color_glyph(
+ pub(crate) fn should_outline(font: &Font, glyph: GlyphId) -> bool {
+     let has_svg = svg::has_svg_data(font, glyph);
+     let has_colr = colr::has_colr_data(font, glyph);
+-    #[cfg(feature = "raster-images")]
++    #[cfg(feature = "image-decoders")]
+     let has_bitmap = bitmap::has_bitmap_data(font, glyph);
+-    #[cfg(not(feature = "raster-images"))]
++    #[cfg(not(feature = "image-decoders"))]
+     let has_bitmap = false;
+     font.font_info().can_be_cid_font() && !has_svg && !has_colr && !has_bitmap
+ }

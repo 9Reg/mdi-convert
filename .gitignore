@@ -1,0 +1,29 @@
+/target/
+**/*.rs.bk
+
+# Real MDI files for testing: never committed (9Reg's files)
+/test-media/
+
+# Release binaries, rebuilt locally
+/packaging/
+
+.DS_Store
+
+# Probe build output
+/probes/krilla/target/
+/probes/krilla/out/
+
+# Local copies of the documents in specs/SOURCES.md: evidence, never committed (not ours to redistribute)
+/sources/
+
+__pycache__/
+/probes/krilla-limits/target/
+/probes/krilla-limits/out/
+/probes/krilla-patch/target/
+/probes/krilla-patch/out/
+
+# Pictures taken out by tests/media_picture.rs (a user's files)
+/picture-out/
+
+# Source archive scripts/build-release.sh hands to the image (removed after the build)
+/release-src/

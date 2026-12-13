@@ -1,0 +1,300 @@
+diff -ru krilla-0.8.2/src/configure/version.rs krilla-patched/src/configure/version.rs
+--- krilla-0.8.2/src/configure/version.rs	2006-07-24 03:21:28
++++ krilla-patched/src/configure/version.rs	2026-11-24 21:15:54
+@@ -85,7 +85,7 @@
+     #[cfg(feature = "raster-images")]
+     pub(crate) fn supports_bit_depth(&self, bits_per_component: BitsPerComponent) -> bool {
+         match bits_per_component {
+-            BitsPerComponent::Eight => true,
++            BitsPerComponent::Eight | BitsPerComponent::One => true,
+             BitsPerComponent::Sixteen => *self >= PdfVersion::Pdf15,
+         }
+     }
+diff -ru krilla-0.8.2/src/content.rs krilla-patched/src/content.rs
+--- krilla-0.8.2/src/content.rs	2006-07-24 03:21:28
++++ krilla-patched/src/content.rs	2026-11-24 21:15:48
+@@ -48,6 +48,7 @@
+     graphics_states: GraphicsStates,
+     bbox: Option<Rect>,
+     uses_mask: bool,
++    pub(crate) invisible_text: bool,
+     // Calculating the bbox of text is expensive, so we should avoid doing it if not needed.
+     // The only time we really need it is if we are currently inside of an XObject, where we
+     // need to provide a bbox of all its contents. If we are on the main page stream, we only
+@@ -78,6 +79,7 @@
+             content: sc.new_content(),
+             root_transform,
+             uses_mask: false,
++            invisible_text: false,
+             bbox_important,
+             graphics_states: GraphicsStates::new(),
+             bbox: None,
+@@ -375,6 +377,24 @@
+         self.content.end_path();
+     }
+ 
++    pub(crate) fn push_clip_paths(&mut self, paths: &[(crate::geom::Path, FillRule)]) {
++        self.content_save_state();
++        for (path, rule) in paths {
++            self.content_draw_path(
++                path.0
++                    .clone()
++                    .transform(self.cur_transform_with_root_transform().to_tsp())
++                    .unwrap()
++                    .segments(),
++            );
++            match rule {
++                FillRule::NonZero => self.content.clip_nonzero(),
++                FillRule::EvenOdd => self.content.clip_even_odd(),
++            };
++            self.content.end_path();
++        }
++    }
++
+     pub(crate) fn pop_clip_path(&mut self) {
+         self.content.restore_state();
+     }
+@@ -825,8 +845,11 @@
+             .get_from_identifier(glyph_group.font_identifier.clone())
+             .unwrap();
+ 
+-        if fill_render_mode == TextRenderingMode::Fill || pdf_font.force_fill() {
++        if self.invisible_text {
+             self.content
++                .set_text_rendering_mode(TextRenderingMode::Invisible);
++        } else if fill_render_mode == TextRenderingMode::Fill || pdf_font.force_fill() {
++            self.content
+                 .set_text_rendering_mode(TextRenderingMode::Fill);
+         } else if fill_render_mode == TextRenderingMode::FillStroke {
+             self.content
+@@ -958,6 +981,35 @@
+                     sc.register_image(chunk_container, image),
+                 ));
+ 
++                sb.content.x_object(image_name.to_pdf_name());
++            },
++            sc,
++            chunk_container,
++        );
++    }
++
++    pub(crate) fn draw_stencil(
++        &mut self,
++        image: Image,
++        size: Size,
++        fill: &Fill,
++        sc: &mut SerializeContext,
++        chunk_container: &mut ChunkContainer,
++    ) {
++        let unit = Rect::from_xywh(0.0, 0.0, 1.0, 1.0).unwrap();
++        self.apply_isolated_op(
++            |sb, _, _| {
++                let transform =
++                    Transform::from_row(size.width(), 0.0, 0.0, -size.height(), 0.0, size.height());
++                sb.concat_transform(&transform);
++                sb.expand_bbox(unit);
++                sb.set_fill_opacity(fill.opacity);
++            },
++            move |sb, sc, chunk_container| {
++                sb.content_set_fill_properties(unit, fill, sc, chunk_container);
++                let image_name = sb.rd_builder.register_resource(resource::XObject::new(
++                    sc.register_image(chunk_container, image),
++                ));
+                 sb.content.x_object(image_name.to_pdf_name());
+             },
+             sc,
+diff -ru krilla-0.8.2/src/graphics/image.rs krilla-patched/src/graphics/image.rs
+--- krilla-0.8.2/src/graphics/image.rs	2006-07-24 03:21:28
++++ krilla-patched/src/graphics/image.rs	2026-11-24 21:16:19
+@@ -37,6 +37,8 @@
+     Eight,
+     /// Sixteen bits per component.
+     Sixteen,
++    /// One bit.
++    One,
+ }
+ 
+ impl BitsPerComponent {
+@@ -44,6 +46,7 @@
+         match self {
+             BitsPerComponent::Eight => 8,
+             BitsPerComponent::Sixteen => 16,
++            BitsPerComponent::One => 1,
+         }
+     }
+ }
+@@ -154,6 +157,8 @@
+     metadata: ImageMetadata,
+     sip: u128,
+     interpolate: bool,
++    stencil: bool,
++    matte: bool,
+ }
+ 
+ impl ImageRepr {
+@@ -207,6 +212,8 @@
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
++            matte: false,
+         })))
+     }
+ 
+@@ -220,6 +227,8 @@
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
++            matte: false,
+         })))
+     }
+ 
+@@ -241,6 +250,8 @@
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
++            matte: false,
+         })))
+     }
+ 
+@@ -254,6 +265,8 @@
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
++            matte: false,
+         })))
+     }
+ 
+@@ -269,6 +282,8 @@
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
++            matte: false,
+         })))
+     }
+ 
+@@ -313,9 +328,45 @@
+             metadata,
+             sip: hash,
+             interpolate,
++            stencil: false,
++            matte: false,
+         })))
+     }
+ 
++    /// A 1-bit image mask: `data` is a finished zlib stream, rows padded to bytes, 1 = paint.
++    pub fn from_encoded_stencil(data: Vec<u8>, width: u32, height: u32) -> Self {
++        let sip = (data.sip_hash(), width, height).sip_hash();
++        Self(Arc::new(ImageRepr {
++            inner: Deferred::new(move || {
++                Ok(Repr::Sampled(SampledRepr {
++                    color_channel: data,
++                    alpha_channel: None,
++                    bits_per_component: BitsPerComponent::One,
++                }))
++            }),
++            metadata: ImageMetadata {
++                has_alpha: false,
++                size: (width, height),
++                bits_per_component: BitsPerComponent::One,
++                color_space: ImageColorspace::Luma,
++                icc: None,
++            },
++            sip,
++            interpolate: false,
++            stencil: true,
++            matte: false,
++        }))
++    }
++
++    /// RGBA pixels already multiplied by alpha (`/Matte [0 0 0]`).
++    pub fn from_rgba8_premultiplied(data: Vec<u8>, width: u32, height: u32) -> Self {
++        let mut image = Self::from_rgba8(data, width, height);
++        let repr = Arc::get_mut(&mut image.0).unwrap();
++        repr.matte = true;
++        repr.sip = (repr.sip, 1u8).sip_hash();
++        image
++    }
++
+     /// Create a new RGB image from raw RGBA pixels.
+     pub fn from_rgba8(data: Vec<u8>, width: u32, height: u32) -> Self {
+         let hash = data.sip_hash();
+@@ -341,6 +392,8 @@
+             metadata,
+             sip: hash,
+             interpolate: false,
++            stencil: false,
++            matte: false,
+         }))
+     }
+ 
+@@ -461,6 +514,9 @@
+                     }
+ 
+                     s_mask.bits_per_component(repr.bits_per_component().as_u8() as i32);
++                    if self.0.matte {
++                        s_mask.matte([0.0, 0.0, 0.0]);
++                    }
+                     soft_mask_id
+                 }),
+                 Repr::Jpeg(_) => None,
+@@ -478,7 +534,10 @@
+             image_x_object.width(self.size().0 as i32);
+             image_x_object.height(self.size().1 as i32);
+ 
+-            if let Some(icc_ref) = icc_ref {
++            if self.0.stencil {
++                image_x_object.image_mask(true);
++                image_x_object.decode([1.0, 0.0]);
++            } else if let Some(icc_ref) = icc_ref {
+                 image_x_object.pair(Name(b"ColorSpace"), icc_ref);
+             } else {
+                 set_colorspace(cs, image_x_object.deref_mut());
+diff -ru krilla-0.8.2/src/serialize.rs krilla-patched/src/serialize.rs
+--- krilla-0.8.2/src/serialize.rs	2006-07-24 03:21:28
++++ krilla-patched/src/serialize.rs	2026-11-24 21:15:48
+@@ -472,6 +472,10 @@
+ 
+         self.check_validator_limits();
+ 
++        // PROBE ONLY
++        if std::env::var_os("KRILLA_NOVALIDATE").is_some() {
++            self.validation_errors.clear();
++        }
+         if !self.validation_errors.is_empty() {
+             // Deduplicate errors, while still preserving order.
+             let mut errors = vec![];
+diff -ru krilla-0.8.2/src/surface.rs krilla-patched/src/surface.rs
+--- krilla-0.8.2/src/surface.rs	2006-07-24 03:21:28
++++ krilla-patched/src/surface.rs	2026-11-24 21:15:48
+@@ -532,6 +532,26 @@
+             .draw_image(image, size, self.sc, self.chunk_container);
+     }
+ 
++    /// Text rendering mode 3.
++    pub fn set_invisible_text(&mut self, on: bool) {
++        self.bd.get_mut().invisible_text = on;
++    }
++
++    /// Several clip paths in one `q`.
++    pub fn push_clip_paths(&mut self, paths: &[(Path, FillRule)]) {
++        self.push_instructions.push(PushInstruction::ClipPath);
++        self.bd.get_mut().push_clip_paths(paths);
++    }
++
++    /// Draw a stencil with the current fill.
++    #[cfg(feature = "raster-images")]
++    pub fn draw_stencil(&mut self, image: Image, size: Size) {
++        let fill = self.fill.clone().unwrap_or_default();
++        self.bd
++            .get_mut()
++            .draw_stencil(image, size, &fill, self.sc, self.chunk_container);
++    }
++
+     /// Draw a new graphic.
+     ///
+     /// Drawing the same graphic multiple times is very cheap in terms of

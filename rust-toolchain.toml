@@ -1,0 +1,7 @@
+# The exact Rust toolchain every build uses. rustup reads this and installs it on first use.
+# .devcontainer/Dockerfile installs the same channel into the image (ARG MDI_RUST) and
+# scripts/cargo.sh refuses to run if the two disagree. Modelled on ../fpx-convert/rust-toolchain.toml.
+[toolchain]
+channel = "1.98.1"
+components = ["rustfmt", "clippy", "rust-src"]
+targets = ["aarch64-apple-darwin", "x86_64-unknown-linux-musl", "aarch64-unknown-linux-musl"]

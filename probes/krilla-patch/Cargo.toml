@@ -1,0 +1,16 @@
+[package]
+name = "krilla-patch"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+# Its own crate and its own lock file: it is not part of the main crate's workspace.
+[workspace]
+
+[dependencies]
+krilla = { path = "../../vendor/krilla", default-features = false, features = ["raster-images"] }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[profile.release]
+debug-assertions = true
+overflow-checks = true

@@ -1,0 +1,41 @@
+[package]
+name = "mdi-convert"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+# zlib, on the pure-Rust backend (spec 0001 §9): no C code.
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+# The PDF writer (spec 0001 §6 and §9): the patched copy below, with images and nothing else switched on.
+krilla = { version = "=0.8.2", default-features = false, features = ["raster-images"] }
+# A mark's picture (spec 0001 §9, S67): no `x86` or `neon` features, so the crate forbids `unsafe`.
+zune-jpeg = { version = "=0.5.15", default-features = false, features = ["std"] }
+# `render`'s rasteriser for vector pages (spec 0001 §4.2, §9): `std` only, so no `simd` (its `unsafe`
+# intrinsics) and no `png-format` (render writes its own PNG); pinned so it shares krilla's
+# `tiny-skia-path` 0.12.0.
+tiny-skia = { version = "=0.12.0", default-features = false, features = ["std"] }
+# `render`'s glyph outlines (spec 0001 §4.2, §9; mdi-65 D3): krilla's own copy, pinned to the version
+# krilla locks, so no crate is added; it forbids `unsafe`.
+skrifa = { version = "=0.42.1", default-features = false, features = ["std"] }
+
+# macOS only (spec 0001 §9): plain `fsync(2)` when smbfs refuses `F_FULLFSYNC`; the Linux
+# builds take nothing from it.
+[target.'cfg(target_os = "macos")'.dependencies]
+rustix = { version = "=1.1.6", default-features = false, features = ["fs", "std"] }
+
+# krilla 0.8.2 with vendor/krilla-0.8.2.patch; scripts/check-krilla.sh compares the copy with the crate.
+[patch.crates-io]
+krilla = { path = "vendor/krilla" }
+
+# Every byte of an MDI is hostile (spec 0001 §8): an arithmetic overflow must stop the program loudly in
+# every profile, never wrap into a wrong offset. The reader uses checked arithmetic; this is the net.
+#
+# A font's proof runs under `catch_unwind` (spec 0001 §3d), which only an unwinding panic reaches: it is
+# written out here so no profile can turn it to abort.
+[profile.dev]
+panic = "unwind"
+
+[profile.release]
+strip = true
+overflow-checks = true
+panic = "unwind"

@@ -1,0 +1,10 @@
+Abseil's SwissTable, in hashbrown 0.17.2 and hashbrown 0.17.1
+
+hashbrown 0.17.2 (a crate this binary links) and hashbrown 0.17.1 (inside Rust's standard library)
+are a Rust port of Google's SwissTable hash table, whose C++ original is in Abseil
+(absl/container/internal/raw_hash_set.h): Copyright 2018 The Abseil Authors, Apache-2.0. Abseil
+has no NOTICE file.
+
+The Apache-2.0 text is abseil-LICENSE beside this file: LICENSE of Abseil's repository at tag
+20260817.0 (commit 2065f4ded0558c6f89fee67c8e5228feb4eb960e),
+https://raw.githubusercontent.com/abseil/abseil-cpp/2065f4ded0558c6f89fee67c8e5228feb4eb960e/LICENSE

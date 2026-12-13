@@ -1,0 +1,1177 @@
+{
+ "date": "2026-12-10",
+ "macos": "27.0.1",
+ "python": "3.9.6",
+ "binary_version": "mdi-convert 0.1.0",
+ "input_bytes": 629364,
+ "A1_create_new_race": {
+  "one_winner": 200,
+  "two_winners": 0,
+  "no_winner": 0,
+  "loser_errno": {
+   "17": 200
+  },
+  "rounds": 200
+ },
+ "A2_identity": {
+  "claim": [
+   {
+    "handle": {
+     "dev": 905969681,
+     "ino": 17136213697525326137,
+     "mtime_ns": 1796890636441573000,
+     "birth": "1796890636.441573",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 905969681,
+     "ino": 17136213697525326137,
+     "mtime_ns": 1796890636441573000,
+     "birth": "1796890636.441573",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 905969681,
+     "ino": 17136213697525326137,
+     "mtime_ns": 1796890636441573000,
+     "birth": "1796890636.441573",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 17136213697525326137,
+     "mtime_ns": 1796890636441573000,
+     "birth": "1796890636.441573",
+     "size": 0
+    }
+   },
+   {
+    "handle": {
+     "dev": 905969681,
+     "ino": 17069705406173759010,
+     "mtime_ns": 1796890642748573500,
+     "birth": "1796890642.7485735",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 905969681,
+     "ino": 17069705406173759010,
+     "mtime_ns": 1796890642748573500,
+     "birth": "1796890642.7485735",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 905969681,
+     "ino": 17069705406173759010,
+     "mtime_ns": 1796890642748573500,
+     "birth": "1796890642.7485735",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 17069705406173759010,
+     "mtime_ns": 1796890642748573500,
+     "birth": "1796890642.7485735",
+     "size": 0
+    }
+   },
+   {
+    "handle": {
+     "dev": 905969681,
+     "ino": 17638544763728512623,
+     "mtime_ns": 1796890648927574000,
+     "birth": "1796890648.927574",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 905969681,
+     "ino": 17638544763728512623,
+     "mtime_ns": 1796890648927574000,
+     "birth": "1796890648.927574",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 905969681,
+     "ino": 17638544763728512623,
+     "mtime_ns": 1796890648927574000,
+     "birth": "1796890648.927574",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 17638544763728512623,
+     "mtime_ns": 1796890648927574000,
+     "birth": "1796890648.927574",
+     "size": 0
+    }
+   },
+   {
+    "handle": {
+     "dev": 905969681,
+     "ino": 5240320872080110656,
+     "mtime_ns": 1796890655198574600,
+     "birth": "1796890655.1985745",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 905969681,
+     "ino": 5240320872080110656,
+     "mtime_ns": 1796890655198574600,
+     "birth": "1796890655.1985745",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 905969681,
+     "ino": 5240320872080110656,
+     "mtime_ns": 1796890655198574600,
+     "birth": "1796890655.1985745",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 5240320872080110656,
+     "mtime_ns": 1796890655198574600,
+     "birth": "1796890655.1985745",
+     "size": 0
+    }
+   },
+   {
+    "handle": {
+     "dev": 905969681,
+     "ino": 5442440802152638181,
+     "mtime_ns": 1796890661476575100,
+     "birth": "1796890661.4765751",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 905969681,
+     "ino": 5442440802152638181,
+     "mtime_ns": 1796890661476575100,
+     "birth": "1796890661.4765751",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 905969681,
+     "ino": 5442440802152638181,
+     "mtime_ns": 1796890661476575100,
+     "birth": "1796890661.4765751",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 5442440802152638181,
+     "mtime_ns": 1796890661476575100,
+     "birth": "1796890661.4765751",
+     "size": 0
+    }
+   }
+  ],
+  "written": [
+   {
+    "handle_after_write": {
+     "dev": 905969681,
+     "ino": 7280971480747504239,
+     "mtime_ns": 1796890637504573100,
+     "birth": "1796890637.504573",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7280971480747504239,
+       "mtime_ns": 1796890637504573100,
+       "birth": "1796890637.504573",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 7280971480747504239,
+     "mtime_ns": 1796890637504573100,
+     "birth": "1796890637.504573",
+     "size": 262144
+    }
+   },
+   {
+    "handle_after_write": {
+     "dev": 905969681,
+     "ino": 3527065165696225856,
+     "mtime_ns": 1796890643793573600,
+     "birth": "1796890643.7935736",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 3527065165696225856,
+       "mtime_ns": 1796890643793573600,
+       "birth": "1796890643.7935736",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 3527065165696225856,
+     "mtime_ns": 1796890643793573600,
+     "birth": "1796890643.7935736",
+     "size": 262144
+    }
+   },
+   {
+    "handle_after_write": {
+     "dev": 905969681,
+     "ino": 8641641160119586977,
+     "mtime_ns": 1796890650085574100,
+     "birth": "1796890650.0855742",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 8641641160119586977,
+       "mtime_ns": 1796890650085574100,
+       "birth": "1796890650.0855742",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 8641641160119586977,
+     "mtime_ns": 1796890650085574100,
+     "birth": "1796890650.0855742",
+     "size": 262144
+    }
+   },
+   {
+    "handle_after_write": {
+     "dev": 905969681,
+     "ino": 9057280764587660810,
+     "mtime_ns": 1796890656238574700,
+     "birth": "1796890656.2385747",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 9057280764587660810,
+       "mtime_ns": 1796890656238574700,
+       "birth": "1796890656.2385747",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 9057280764587660810,
+     "mtime_ns": 1796890656238574700,
+     "birth": "1796890656.2385747",
+     "size": 262144
+    }
+   },
+   {
+    "handle_after_write": {
+     "dev": 905969681,
+     "ino": 7931101443031191723,
+     "mtime_ns": 1796890662516575200,
+     "birth": "1796890662.516575",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 905969681,
+       "ino": 7931101443031191723,
+       "mtime_ns": 1796890662516575200,
+       "birth": "1796890662.516575",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 905969681,
+     "ino": 7931101443031191723,
+     "mtime_ns": 1796890662516575200,
+     "birth": "1796890662.516575",
+     "size": 262144
+    }
+   }
+  ],
+  "summary": {
+   "rounds": 5,
+   "claim_ino_zero": 0,
+   "claim_ino_path_eq_handle": 5,
+   "claim_ino_stable_1s": 5,
+   "claim_ino_stable_after_close": 5,
+   "claim_dev_path_eq_handle": 5,
+   "claim_mtime_birth_stable_after_close": 5,
+   "written_mtime_moved_open": 0,
+   "written_mtime_moved_at_s": [],
+   "written_birth_moved_open": 0,
+   "written_ino_moved_open": 0,
+   "written_mtime_moved_by_close": 0,
+   "written_mtime_resolution_ns": [
+    false
+   ]
+  }
+ },
+ "A3_rename": {
+  "tmp_open_over_empty_closed_claim": {
+   "ok": 10,
+   "errno": {},
+   "dest_is_tmp_bytes": 10,
+   "tmp_name_gone": 10,
+   "rounds": 10
+  },
+  "tmp_closed_over_empty_closed_claim": {
+   "ok": 10,
+   "errno": {},
+   "dest_is_tmp_bytes": 10,
+   "tmp_name_gone": 10,
+   "rounds": 10
+  },
+  "tmp_open_over_empty_open_claim": {
+   "ok": 10,
+   "errno": {},
+   "dest_is_tmp_bytes": 10,
+   "tmp_name_gone": 10,
+   "rounds": 10
+  },
+  "tmp_closed_over_nonempty_closed_file": {
+   "ok": 10,
+   "errno": {},
+   "dest_is_tmp_bytes": 10,
+   "tmp_name_gone": 10,
+   "rounds": 10
+  }
+ },
+ "A4_link_dirsync": {
+  "link": "45 Operation not supported",
+  "dir_fsync": "ok"
+ },
+ "A5_sync_calls": {
+  "fsync": "ok",
+  "F_FULLFSYNC": "45 Operation not supported",
+  "F_BARRIERFSYNC": "45 Operation not supported"
+ },
+ "B1_convert": {
+  "rounds": 10,
+  "exit": {
+   "5": 10
+  },
+  "pdf_whole": 0,
+  "report_json": 0,
+  "temps_left": 0,
+  "stderr_samples": [
+   "mdi-convert: cannot write <dir>/.mdi-convert-69850-0.tmp: Operation not supported (os error 45)\n",
+   "mdi-convert: cannot write <dir>/.mdi-convert-69851-0.tmp: Operation not supported (os error 45)\n",
+   "mdi-convert: cannot write <dir>/.mdi-convert-69855-0.tmp: Operation not supported (os error 45)\n",
+   "mdi-convert: cannot write <dir>/.mdi-convert-69856-0.tmp: Operation not supported (os error 45)\n",
+   "mdi-convert: cannot write <dir>/.mdi-convert-69857-0.tmp: Operation not supported (os error 45)\n"
+  ],
+  "seconds": [
+   0.564,
+   0.504,
+   0.49,
+   0.506,
+   0.692,
+   0.494,
+   0.453,
+   0.468,
+   0.456,
+   0.456
+  ],
+  "pdf_bytes": null
+ },
+ "B2_exists": {
+  "rounds": 10,
+  "exit": {
+   "4": 10
+  },
+  "bytes_untouched": 10,
+  "temps_left": 0
+ },
+ "B3_race": {
+  "rounds": 50,
+  "pairs": {
+   "5,5": 50
+  },
+  "pdf_whole": 0,
+  "temps_left": 0,
+  "other_files_left": 0,
+  "stderr_samples": [
+   "mdi-convert: cannot write <dir>/.mdi-convert-69883-0.tmp: Operation not supported (os error 45)\n",
+   "mdi-convert: cannot write <dir>/.mdi-convert-69884-0.tmp: Operation not supported (os error 45)\n",
+   "mdi-convert: cannot write <dir>/.mdi-convert-69885-0.tmp: Operation not supported (os error 45)\n",
+   "mdi-convert: cannot write <dir>/.mdi-convert-69886-0.tmp: Operation not supported (os error 45)\n",
+   "mdi-convert: cannot write <dir>/.mdi-convert-69887-0.tmp: Operation not supported (os error 45)\n"
+  ]
+ },
+ "B4_kill": {
+  "rounds": 50,
+  "span_s": 0.494,
+  "states": {
+   "killed; out none; temps 0": 24,
+   "killed; out none; temps 1": 14,
+   "finished; out none; temps 0": 12
+  },
+  "rows": [
+   {
+    "delay_s": 0.299,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.304,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.309,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.314,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.319,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.324,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.329,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.333,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.338,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.343,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.348,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.353,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.358,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.363,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.368,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.373,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.378,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.383,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.388,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.393,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.398,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.403,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.408,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.412,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.417,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.422,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.427,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.432,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.437,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.442,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.447,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.452,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.457,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.462,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.467,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     0
+    ]
+   },
+   {
+    "delay_s": 0.472,
+    "state": "killed; out none; temps 1",
+    "temp_bytes": [
+     826822
+    ]
+   },
+   {
+    "delay_s": 0.477,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.482,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.487,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.492,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.496,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.501,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.506,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.511,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.516,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.521,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.526,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.531,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.536,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.541,
+    "state": "finished; out none; temps 0",
+    "temp_bytes": []
+   }
+  ]
+ },
+ "cleanup": {
+  "removed": [
+   "made-up.mdi"
+  ],
+  "failed": [],
+  "not_ours_left": []
+ }
+}

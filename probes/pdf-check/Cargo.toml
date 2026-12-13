@@ -1,0 +1,18 @@
+[package]
+name = "pdf-check"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Its own crate and its own lock file: it is not part of the main crate's workspace.
+[workspace]
+
+[dependencies]
+mdi-convert = { path = "../.." }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+
+[patch.crates-io]
+krilla = { path = "../../vendor/krilla" }
+
+[profile.release]
+overflow-checks = true

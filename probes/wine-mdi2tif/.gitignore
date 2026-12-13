@@ -1,0 +1,6 @@
+dl/
+MICROSOFT-LICENSE-TERMS.txt
+*.exe
+*.msi
+*.cab
+*.tif

@@ -1,0 +1,9 @@
+rust-font-tools, in write-fonts 0.48.1
+
+write-fonts 0.48.1's compute_point_deltas (src/tables/glyf/simple.rs) is adapted from, and ot_round
+(src/round.rs) copied from, Simon Cozens' rust-font-tools, Apache-2.0 (its repository states no
+copyright line and has no NOTICE file).
+
+The Apache-2.0 text is rust-font-tools-LICENSE beside this file: LICENSE of rust-font-tools'
+repository at commit 105436d3a617ddbebd25f790b041ff506bd90d44 (the commit write-fonts cites),
+https://raw.githubusercontent.com/simoncozens/rust-font-tools/105436d3a617ddbebd25f790b041ff506bd90d44/LICENSE

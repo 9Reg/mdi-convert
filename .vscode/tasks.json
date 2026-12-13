@@ -1,0 +1,51 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Check (fmt, clippy, test)",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/cargo.sh fmt --check && ${workspaceFolder}/scripts/cargo.sh clippy --all-targets -- -D warnings && ${workspaceFolder}/scripts/cargo.sh test",
+			"problemMatcher": ["$rustc"],
+			"group": {
+				"kind": "test",
+				"isDefault": true
+			},
+			"detail": "What every commit must pass: formatting, clippy with warnings as errors, the tests. In the devcontainer it runs cargo directly; on a Mac without Rust, in the build image."
+		},
+		{
+			"label": "Build (debug)",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/cargo.sh build",
+			"problemMatcher": ["$rustc"],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			},
+			"detail": "A debug build for the machine the image runs on (Linux). Output is in the target volume (the Mac) or target/ (devcontainer)."
+		},
+		{
+			"label": "Check vendor/krilla (the published crate plus the patch)",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/check-krilla.sh",
+			"problemMatcher": [],
+			"group": "test",
+			"detail": "Fetches krilla 0.8.2, checks its SHA-256, applies vendor/krilla-0.8.2.patch and compares with vendor/krilla; fails on any difference, an executable bit, or text after the patch. Build release runs it first. Needs curl, tar, patch, git."
+		},
+		{
+			"label": "Build release (macOS arm64 + NAS x86-64/arm64)",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/build-release.sh",
+			"problemMatcher": ["$rustc"],
+			"group": "build",
+			"detail": "Builds the three release binaries from the committed HEAD into packaging/ (with BUILD_INFO.txt and SHA256SUMS). Refuses a dirty tree. Works in the devcontainer and on the Mac (in the build image)."
+		},
+		{
+			"label": "Publish release to dist",
+			"type": "shell",
+			"command": "${workspaceFolder}/scripts/publish-dist.sh",
+			"problemMatcher": [],
+			"group": "none",
+			"detail": "Commits packaging/ to the orphan dist branch, tags it mdi-convert-<version>-<sha>, and pushes both to origin. Needs a clean main at origin/main and a packaging/ built from that commit. Run it on the Mac, where git can push."
+		}
+	]
+}

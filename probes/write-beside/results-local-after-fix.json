@@ -1,0 +1,1138 @@
+{
+ "date": "2026-12-10",
+ "macos": "27.0.1",
+ "python": "3.9.6",
+ "binary_version": "mdi-convert 0.1.0",
+ "input_bytes": 629364,
+ "A1_create_new_race": {
+  "one_winner": 200,
+  "two_winners": 0,
+  "no_winner": 0,
+  "loser_errno": {
+   "17": 200
+  },
+  "rounds": 200
+ },
+ "A2_identity": {
+  "claim": [
+   {
+    "handle": {
+     "dev": 16777234,
+     "ino": 128676863,
+     "mtime_ns": 1796891860998922049,
+     "birth": "1796891860.998922",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 16777234,
+     "ino": 128676863,
+     "mtime_ns": 1796891860998922049,
+     "birth": "1796891860.998922",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 16777234,
+     "ino": 128676863,
+     "mtime_ns": 1796891860998922049,
+     "birth": "1796891860.998922",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676863,
+     "mtime_ns": 1796891860998922049,
+     "birth": "1796891860.998922",
+     "size": 0
+    }
+   },
+   {
+    "handle": {
+     "dev": 16777234,
+     "ino": 128676877,
+     "mtime_ns": 1796891867017500576,
+     "birth": "1796891867.0175006",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 16777234,
+     "ino": 128676877,
+     "mtime_ns": 1796891867017500576,
+     "birth": "1796891867.0175006",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 16777234,
+     "ino": 128676877,
+     "mtime_ns": 1796891867017500576,
+     "birth": "1796891867.0175006",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676877,
+     "mtime_ns": 1796891867017500576,
+     "birth": "1796891867.0175006",
+     "size": 0
+    }
+   },
+   {
+    "handle": {
+     "dev": 16777234,
+     "ino": 128676891,
+     "mtime_ns": 1796891873030221066,
+     "birth": "1796891873.030221",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 16777234,
+     "ino": 128676891,
+     "mtime_ns": 1796891873030221066,
+     "birth": "1796891873.030221",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 16777234,
+     "ino": 128676891,
+     "mtime_ns": 1796891873030221066,
+     "birth": "1796891873.030221",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676891,
+     "mtime_ns": 1796891873030221066,
+     "birth": "1796891873.030221",
+     "size": 0
+    }
+   },
+   {
+    "handle": {
+     "dev": 16777234,
+     "ino": 128676913,
+     "mtime_ns": 1796891879050697883,
+     "birth": "1796891879.0506978",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 16777234,
+     "ino": 128676913,
+     "mtime_ns": 1796891879050697883,
+     "birth": "1796891879.0506978",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 16777234,
+     "ino": 128676913,
+     "mtime_ns": 1796891879050697883,
+     "birth": "1796891879.0506978",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676913,
+     "mtime_ns": 1796891879050697883,
+     "birth": "1796891879.0506978",
+     "size": 0
+    }
+   },
+   {
+    "handle": {
+     "dev": 16777234,
+     "ino": 128676923,
+     "mtime_ns": 1796891885068803160,
+     "birth": "1796891885.068803",
+     "size": 0
+    },
+    "path_0s": {
+     "dev": 16777234,
+     "ino": 128676923,
+     "mtime_ns": 1796891885068803160,
+     "birth": "1796891885.068803",
+     "size": 0
+    },
+    "path_1s": {
+     "dev": 16777234,
+     "ino": 128676923,
+     "mtime_ns": 1796891885068803160,
+     "birth": "1796891885.068803",
+     "size": 0
+    },
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676923,
+     "mtime_ns": 1796891885068803160,
+     "birth": "1796891885.068803",
+     "size": 0
+    }
+   }
+  ],
+  "written": [
+   {
+    "handle_after_write": {
+     "dev": 16777234,
+     "ino": 128676864,
+     "mtime_ns": 1796891862013435025,
+     "birth": "1796891862.0131044",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676864,
+       "mtime_ns": 1796891862013435025,
+       "birth": "1796891862.0131044",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676864,
+     "mtime_ns": 1796891862013435025,
+     "birth": "1796891862.0131044",
+     "size": 262144
+    }
+   },
+   {
+    "handle_after_write": {
+     "dev": 16777234,
+     "ino": 128676883,
+     "mtime_ns": 1796891868021288685,
+     "birth": "1796891868.021083",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676883,
+       "mtime_ns": 1796891868021288685,
+       "birth": "1796891868.021083",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676883,
+     "mtime_ns": 1796891868021288685,
+     "birth": "1796891868.021083",
+     "size": 262144
+    }
+   },
+   {
+    "handle_after_write": {
+     "dev": 16777234,
+     "ino": 128676892,
+     "mtime_ns": 1796891874041006335,
+     "birth": "1796891874.040743",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676892,
+       "mtime_ns": 1796891874041006335,
+       "birth": "1796891874.040743",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676892,
+     "mtime_ns": 1796891874041006335,
+     "birth": "1796891874.040743",
+     "size": 262144
+    }
+   },
+   {
+    "handle_after_write": {
+     "dev": 16777234,
+     "ino": 128676914,
+     "mtime_ns": 1796891880065352817,
+     "birth": "1796891880.0651052",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676914,
+       "mtime_ns": 1796891880065352817,
+       "birth": "1796891880.0651052",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676914,
+     "mtime_ns": 1796891880065352817,
+     "birth": "1796891880.0651052",
+     "size": 262144
+    }
+   },
+   {
+    "handle_after_write": {
+     "dev": 16777234,
+     "ino": 128676924,
+     "mtime_ns": 1796891886082945469,
+     "birth": "1796891886.082429",
+     "size": 262144
+    },
+    "over_time": [
+     {
+      "at_s": 0.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 0.5,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 1.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 2.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 3.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      }
+     },
+     {
+      "at_s": 5.0,
+      "path": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      },
+      "handle": {
+       "dev": 16777234,
+       "ino": 128676924,
+       "mtime_ns": 1796891886082945469,
+       "birth": "1796891886.082429",
+       "size": 262144
+      }
+     }
+    ],
+    "path_closed": {
+     "dev": 16777234,
+     "ino": 128676924,
+     "mtime_ns": 1796891886082945469,
+     "birth": "1796891886.082429",
+     "size": 262144
+    }
+   }
+  ],
+  "summary": {
+   "rounds": 5,
+   "claim_ino_zero": 0,
+   "claim_ino_path_eq_handle": 5,
+   "claim_ino_stable_1s": 5,
+   "claim_ino_stable_after_close": 5,
+   "claim_dev_path_eq_handle": 5,
+   "claim_mtime_birth_stable_after_close": 5,
+   "written_mtime_moved_open": 0,
+   "written_mtime_moved_at_s": [],
+   "written_birth_moved_open": 0,
+   "written_ino_moved_open": 0,
+   "written_mtime_moved_by_close": 0,
+   "written_mtime_resolution_ns": [
+    false
+   ]
+  }
+ },
+ "A3_rename": {
+  "tmp_open_over_empty_closed_claim": {
+   "ok": 10,
+   "errno": {},
+   "dest_is_tmp_bytes": 10,
+   "tmp_name_gone": 10,
+   "rounds": 10
+  },
+  "tmp_closed_over_empty_closed_claim": {
+   "ok": 10,
+   "errno": {},
+   "dest_is_tmp_bytes": 10,
+   "tmp_name_gone": 10,
+   "rounds": 10
+  },
+  "tmp_open_over_empty_open_claim": {
+   "ok": 10,
+   "errno": {},
+   "dest_is_tmp_bytes": 10,
+   "tmp_name_gone": 10,
+   "rounds": 10
+  },
+  "tmp_closed_over_nonempty_closed_file": {
+   "ok": 10,
+   "errno": {},
+   "dest_is_tmp_bytes": 10,
+   "tmp_name_gone": 10,
+   "rounds": 10
+  }
+ },
+ "A4_link_dirsync": {
+  "link": "ok",
+  "dir_fsync": "ok"
+ },
+ "A5_sync_calls": {
+  "fsync": "ok",
+  "F_FULLFSYNC": "ok",
+  "F_BARRIERFSYNC": "ok"
+ },
+ "B1_convert": {
+  "rounds": 10,
+  "exit": {
+   "0": 10
+  },
+  "pdf_whole": 10,
+  "report_json": 5,
+  "temps_left": 0,
+  "stderr_samples": [],
+  "seconds": [
+   0.454,
+   0.429,
+   0.422,
+   0.427,
+   0.421,
+   0.428,
+   0.423,
+   0.422,
+   0.419,
+   0.429
+  ],
+  "pdf_bytes": 826822
+ },
+ "B2_exists": {
+  "rounds": 10,
+  "exit": {
+   "4": 10
+  },
+  "bytes_untouched": 10,
+  "temps_left": 0
+ },
+ "B3_race": {
+  "rounds": 50,
+  "pairs": {
+   "0,4": 50
+  },
+  "pdf_whole": 50,
+  "temps_left": 0,
+  "other_files_left": 0,
+  "stderr_samples": [],
+  "loser_at_claim": 50
+ },
+ "B4_kill": {
+  "rounds": 50,
+  "span_s": 0.427,
+  "states": {
+   "killed; out none; temps 0": 35,
+   "killed; out whole; temps 0": 1,
+   "finished; out whole; temps 0": 14
+  },
+  "rows": [
+   {
+    "delay_s": 0.258,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.263,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.267,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.271,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.275,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.28,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.284,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.288,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.292,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.297,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.301,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.305,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.31,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.314,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.318,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.322,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.327,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.331,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.335,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.339,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.344,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.348,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.352,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.357,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.361,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.365,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.369,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.374,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.378,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.382,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.386,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.391,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.395,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.399,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.404,
+    "state": "killed; out none; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.408,
+    "state": "killed; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.412,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.416,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.421,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.425,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.429,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.433,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.438,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.442,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.446,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.45,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.455,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.459,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.463,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   },
+   {
+    "delay_s": 0.468,
+    "state": "finished; out whole; temps 0",
+    "temp_bytes": []
+   }
+  ]
+ },
+ "cleanup": {
+  "removed": [
+   "made-up.mdi"
+  ],
+  "failed": [],
+  "not_ours_left": []
+ }
+}

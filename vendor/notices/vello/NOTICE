@@ -1,0 +1,8 @@
+vello, in krilla 0.8.2
+
+krilla 0.8.2's bitmap glyph placement (src/text/glyph/bitmap.rs, draw_glyph, "Adapted from vello")
+is code from vello, Copyright 2020 the Vello Authors, available under Apache-2.0 OR MIT.
+
+vello's MIT text is vello-LICENSE-MIT beside this file: LICENSE-MIT of vello's repository at tag
+v0.12.1 (commit 628e75b681b5b5710432fe6b474c252807ec7c19),
+https://raw.githubusercontent.com/linebender/vello/628e75b681b5b5710432fe6b474c252807ec7c19/LICENSE-MIT

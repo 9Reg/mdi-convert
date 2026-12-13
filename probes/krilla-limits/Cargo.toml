@@ -1,0 +1,20 @@
+[package]
+name = "krilla-limits"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[features]
+patched = []
+
+[dependencies]
+krilla = "=0.8.2"
+skrifa = "=0.42.1"
+flate2 = "1"
+
+[profile.release]
+debug-assertions = false
+[profile.checked]
+inherits = "release"
+debug-assertions = true
+overflow-checks = true
