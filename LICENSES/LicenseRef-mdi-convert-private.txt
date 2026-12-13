@@ -1,2 +1,0 @@
-mdi-convert. All rights reserved. No licence to this software is granted.
-This covers mdi-convert's own code only; the third-party components named in entries.tsv are under their own licences.

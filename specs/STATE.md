@@ -1,8 +1,8 @@
 # STATE
 
 **Phase:** 0.1.0 released; every kind decoded; all 509 local MDI files pass the media tests (2026-12-10).
-mdi-convert is private until 9Reg sets a licence himself (9Reg, 2026-11-22); its licence is never a question
-or a gate, and third-party notices are a build step, Claude's to decide (spec 0003 §9, §12).
+Licence `MIT OR Apache-2.0` from 0.1.1 (9Reg, 2026-12-13: the same for mdi-convert, fpx-convert and spake2p);
+0.1.0 was private. Third-party notices are a build step, Claude's to decide (spec 0003 §9, §12).
 
 **`main`** holds the whole converter in Rust: the container, OLE2 and refusals; every raster coder (code 4,
 34718 `BLCR`/`BLCT`, 34720); the PDF/A-2u writer (krilla 0.8.2 patched, `scripts/check-krilla.sh`) for picture
@@ -13,12 +13,15 @@ write-beside on a NAS share; `render` (§4.2), one page to a PNG; the whole-file
 
 ## Next
 
-Before a public release of the sources: the README's Sources section is the public list; `specs/SOURCES.md` is
+1. Release 0.1.1 from `main` once `mdi-74/licence-mit-apache` is merged (spec 0002; the record's own line
+   must read `MIT OR Apache-2.0`, with `mdi-convert-LICENSE-MIT`, `-LICENSE-APACHE` and the source archive).
+   Then RENEW pulls it.
+2. Before a public release of the sources: the README's Sources section is the public list; `specs/SOURCES.md` is
 authoritative (each source in `PROVENANCE.md` first).
 
 ## Waits on 9Reg
 
-Nothing.
+- Merge `mdi-74/licence-mit-apache` (the licence); then Claude releases 0.1.1.
 
 ## Rulings worth keeping (detail in spec 0001)
 

@@ -1,7 +1,7 @@
 # 0003 — The release licence record
 
 **Status:** Accepted (2026-12-12), built and run (mdi-71). Decided by: Claude, from fpx-convert's
-pattern; mdi-convert private until 9Reg sets its licence (§9, 9Reg 2026-11-22), and the notices for
+pattern; mdi-convert's own licence `MIT OR Apache-2.0` (§9, 9Reg 2026-12-13; private until then), and the notices for
 code the crates took from elsewhere carried as a build step (§7, §11; mdi-72).
 Adapted from fpx-convert's spec 0002 (`../fpx-convert/specs/0002-release-licence-record.md`), which
 solved this for two static musl targets. Claude's calls are marked *(Claude's call)*.
@@ -224,9 +224,14 @@ or Unicode-3.0's text, 0BSD not by ISC's, the AGPL not by GPL-3.0's. A licence e
 legacy `/` mixed with `AND`, `WITH` or parentheses is refused. `licence-record.py --self-test` runs
 these cases (in the image).
 
-## 9. mdi-convert's own licence: private
+## 9. mdi-convert's own licence
 
-mdi-convert is private until 9Reg sets a licence (9Reg, 2026-11-22). While `Cargo.toml` has no
+**Set: `MIT OR Apache-2.0`, from 0.1.1 (9Reg, 2026-12-13),** the same as spake2p and fpx-convert:
+`license` in `Cargo.toml`, `LICENSE-MIT` and `LICENSE-APACHE` at the root, `LICENSES/` deleted. A
+release takes the declared path below. Releases up to 0.1.0 were private (9Reg, 2026-11-22); the
+private path stays in the script for a build whose `Cargo.toml` has no `license`.
+
+While `Cargo.toml` has no
 `license`, a release is a real release: mdi-convert's line carries `LicenseRef-mdi-convert-private`,
 its text is `LICENSES/LicenseRef-mdi-convert-private.txt` (checked to hold exactly "mdi-convert. All
 rights reserved. No licence to this software is granted." and "This covers mdi-convert's own code
