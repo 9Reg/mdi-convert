@@ -13,6 +13,7 @@ write-beside on a NAS share; `render` (§4.2), one page to a PNG; the whole-file
 
 ## Next
 
+0. `--describe` and report version 2 are on branch `mdi-76/describe-report-v2` for RENEW's converter contract (2026-12-14).
 1. Before a public release of the sources: the README's Sources section is the public list; `specs/SOURCES.md` is
 authoritative (each source in `PROVENANCE.md` first).
 

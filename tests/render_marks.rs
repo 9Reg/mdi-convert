@@ -328,6 +328,12 @@ fn px_stroke(attrs: &[(u64, u64)], xs: &[i64], ys: &[i64]) -> NodeXml {
 }
 
 #[test]
+// Its 4 s limit is a release figure (the regression it guards took 8-10 s in release); a debug build
+// takes 14-22 s for the fixed code. It runs under `cargo test --release` with no flag.
+#[cfg_attr(
+    debug_assertions,
+    ignore = "a release-build time limit: run it with --release"
+)]
 fn a_stroke_s_compose_walks_the_pixels_it_set_not_the_span_between_them() {
     // A U: down column 1, along below the page (off it), up column w - 2. On the page it is two
     // thin lines a page apart, charged as two lines; composed row by row over each row's span it

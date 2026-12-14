@@ -792,10 +792,14 @@ fn the_same_input_gives_the_same_bytes() {
         one,
         write_with(&file, &later, Budget::new(), |_| ()).unwrap()
     );
-    // A change of this is a change of every PDF: meant, or a fault. The version is in it.
+    // A change of this is a change of every PDF: meant, or a fault. The version is in it, so what
+    // depends on it is taken out first (`versionless`): the pin then holds across releases, and
+    // still moves at any other change. Pinned at 0.1.0, where the whole-file hash it replaced
+    // (18_553, 2_854_850_470_165_635_915) was proved equal.
+    let one = reader::versionless(&one);
     assert_eq!(
         (one.len(), fnv(&one)),
-        (18_553, 2_854_850_470_165_635_915),
+        (18_538, 1_890_749_432_969_681_801),
         "this version of mdi-convert (Producer, Info and XMP), krilla, miniz_oxide or the writer \
          changed: look at which, then set the length and the hash"
     );
@@ -1069,4 +1073,45 @@ fn the_file_s_pixels_are_one_sum_with_the_pages_and_the_atlases() {
     );
     let file = build_tiff(&specs).bytes;
     assert!(write_with(&file, &info(), pixels_left(1 << 20), |_| ()).is_ok());
+}
+
+/// A small PDF-shaped file whose Producer is `mdi-convert <version>` (in the Info and in an XMP
+/// packet), with a real xref table whose entries end `eol` (`" \n"` or `"\r\n"`).
+fn made_up_pdf(version: &str, eol: &str) -> Vec<u8> {
+    let head = format!("%PDF-1.7\n1 0 obj\n<</Producer(mdi-convert {version})>>\nendobj\n");
+    let xmp = format!("<?xpacket begin?><x>mdi-convert {version}</x>");
+    let body = format!(
+        "2 0 obj\n<</Length {}>>\nstream\n{xmp}\nendstream\nendobj\n",
+        xmp.len()
+    );
+    let at1 = "%PDF-1.7\n".len();
+    let at2 = head.len();
+    let start = at2 + body.len();
+    format!(
+        "{head}{body}xref\n0 3\n0000000000 65535 f{eol}{at1:010} 00000 n{eol}{at2:010} 00000 n{eol}\
+         trailer\n<</ID[(abcdefghijklmnopqrstuvwx)()]>>\nstartxref\n{start}\n%%EOF\n"
+    )
+    .into_bytes()
+}
+
+/// `versionless` takes out the version whatever its length, and the xref offsets that move with
+/// it, on both line endings of an xref entry; and it still shows any other change.
+#[test]
+fn versionless_is_the_same_across_versions_of_any_length() {
+    for eol in [" \n", "\r\n"] {
+        let a = made_up_pdf("0.1.1", eol);
+        for other in ["0.1.10", "0.2.0-rc.1", "10.22.333", "0"] {
+            let b = made_up_pdf(other, eol);
+            assert_ne!(a.len(), b.len());
+            assert_eq!(
+                reader::versionless(&a),
+                reader::versionless(&b),
+                "{other}, {eol:?}"
+            );
+        }
+        let mut changed = made_up_pdf("0.1.1", eol);
+        let at = changed.windows(3).position(|w| w == b"<x>").unwrap() + 3;
+        changed[at] = b'Y';
+        assert_ne!(reader::versionless(&a), reader::versionless(&changed));
+    }
 }

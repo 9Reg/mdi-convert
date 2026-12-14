@@ -93,14 +93,17 @@ const PAGE_KEYS: [&str; 20] = [
 ];
 
 /// Every top-level key in §5's order.
-const TOP_KEYS: [&str; 10] = [
+const TOP_KEYS: [&str; 13] = [
     "report_version",
-    "mdi_convert",
+    "contract",
+    "tool",
+    "version",
     "input",
     "result",
     "font_search",
     "modi_text_cut",
     "refusal",
+    "output",
     "pdf",
     "dates",
     "pages",
@@ -108,7 +111,10 @@ const TOP_KEYS: [&str; 10] = [
 
 fn check_top(file: &[u8], report: &Value, result: &str) {
     assert_eq!(report.keys(), TOP_KEYS);
-    assert_eq!(report.get("report_version").u64(), 1);
+    assert_eq!(report.get("report_version").u64(), 2);
+    assert_eq!(report.get("contract").u64(), 1);
+    assert_eq!(report.get("tool").str(), "mdi-convert");
+    assert_eq!(report.get("version").str(), env!("CARGO_PKG_VERSION"));
     assert_eq!(report.get("result").str(), result);
     let input = report.get("input");
     assert_eq!(input.get("bytes").u64(), file.len() as u64);
@@ -127,11 +133,11 @@ fn a_vector_page_with_a_text_record_reports_its_text_font_and_records() {
     assert_eq!(done.outcome, Outcome::Converted);
     check_top(&file, &report, "converted");
     let pdf = done.pdf.as_ref().expect("a PDF");
-    let p = report.get("pdf");
-    assert_eq!(p.get("pages").u64(), 1);
-    assert_eq!(p.get("profile").str(), "PDF/A-2u");
-    assert_eq!(p.get("bytes").u64(), pdf.len() as u64);
-    assert_eq!(p.get("sha256").str(), sha(pdf));
+    let o = report.get("output");
+    assert_eq!(o.get("units").u64(), 1);
+    assert_eq!(o.get("bytes").u64(), pdf.len() as u64);
+    assert_eq!(o.get("sha256").str(), sha(pdf));
+    assert_eq!(report.get("pdf").get("profile").str(), "PDF/A-2u");
     assert!(report.get("font_search").is_null(), "no search given");
     let dates = report.get("dates");
     assert_eq!(dates.get("created_from").str(), "conversion");
@@ -523,4 +529,60 @@ fn the_reader_refuses_what_json_refuses() {
     assert_eq!(v.keys(), ["a", "b"]);
     assert_eq!(v.get("b").str(), "\u{e9}\u{1F600}\n");
     assert_eq!(v.get("a").arr()[1].f64(), -2500.0);
+}
+
+/// How many values `path` (`a.b[].c`: `[]` is each element of an array) reaches in `v`; a null
+/// on the way reaches none.
+fn reach(v: &Value, path: &str) -> usize {
+    let (head, rest) = path.split_once('.').map_or((path, ""), |(h, r)| (h, r));
+    let (key, each) = head.strip_suffix("[]").map_or((head, false), |k| (k, true));
+    let Value::Obj(o) = v else { return 0 };
+    let Some((_, next)) = o.iter().find(|(k, _)| k == key) else {
+        return 0;
+    };
+    let items: Vec<&Value> = match (each, next) {
+        (false, n) => vec![n],
+        (true, Value::Arr(a)) => a.iter().collect(),
+        (true, _) => return 0,
+    };
+    if rest.is_empty() {
+        return items.len();
+    }
+    items.into_iter().map(|n| reach(n, rest)).sum()
+}
+
+/// Every `report:` path that `--describe` (spec 0001 §4.4) gives as evidence is in a real report:
+/// one of a vector page with marks and a picture page.
+#[test]
+fn every_report_path_describe_names_is_in_a_real_report() {
+    let spec = include_str!("../specs/0001-mdi-to-pdf.md");
+    let block = spec
+        .split("### 4.4 Describe")
+        .nth(1)
+        .and_then(|s| s.split("```json\n").nth(1))
+        .and_then(|s| s.split("```").next())
+        .expect("spec 0001 §4.4: its JSON block moved");
+    let describe = json::parse(block.as_bytes()).expect("the spec's JSON");
+    let (_, report) = run(&build_tiff(&[b1_vector_page(), g4_page(61, 17)]).bytes);
+    let mut seen = 0;
+    for check in describe.get("checks").arr() {
+        for part in check.get("evidence").str().split("; ") {
+            let Some(paths) = part.strip_prefix("report: ") else {
+                assert!(
+                    part.starts_with("command: ") || part.starts_with("renew: "),
+                    "{part}"
+                );
+                continue;
+            };
+            for path in paths.split(", ") {
+                assert!(
+                    reach(&report, path) > 0,
+                    "{} names {path}",
+                    check.get("id").str()
+                );
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen >= 8, "{seen} paths");
 }

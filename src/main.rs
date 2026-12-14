@@ -34,7 +34,27 @@ usage:
   mdi-convert render --page <n> --dpi <d> [--font-dir <dir>]... <input.mdi> <output.png>
   mdi-convert --help
   mdi-convert --version
+  mdi-convert --describe
 ";
+
+/// `--describe` (spec 0001 §4.4): fixed text, one JSON document, for a caller that runs converters
+/// as plugins. The crate's version is the only part not written out here.
+const DESCRIBE: &str = concat!(
+    r#"{"contract":1,"tool":"mdi-convert","version":"#,
+    '"',
+    env!("CARGO_PKG_VERSION"),
+    '"',
+    r#","input":{"magic_hex":["45502a00"],"name":"MDI document","extensions":["mdi"]},"#,
+    r#""output":{"extension":"pdf","name":"PDF"},"checks":["#,
+    r#"{"id":"C1","name":"Every drawing known","scope":"page","evidence":"report: pages[].unsupported, pages[].unkeyed, pages[].marks","fail":"page {page}: something on the page was left out or may be drawn wrongly"},"#,
+    r#"{"id":"C2","name":"Text in = text out","scope":"page","evidence":"report: pages[].emf_text, pages[].marks.notes; renew: compared with the PDF's text (PDFKit)","fail":"page {page}: text differs from the original"},"#,
+    r#"{"id":"C3","name":"MODI's own text","scope":"page","evidence":"report: pages[].modi_text; renew: every word found in the PDF's text (PDFKit)","fail":"page {page}: words MODI read are missing"},"#,
+    r#"{"id":"C4","name":"Picture matches","scope":"page","evidence":"command: render; renew: compared with PDFKit's rendering","fail":"page {page}: the picture differs"},"#,
+    r#"{"id":"C5","name":"Fonts installed","scope":"page","evidence":"report: pages[].fonts; renew: each font installed on the Mac","fail":"page {page}: a font was replaced"},"#,
+    r#"{"id":"F1","name":"Page count","scope":"file","evidence":"report: output.units","fail":"the PDF has a different number of pages"},"#,
+    r#"{"id":"F2","name":"PDF opens","scope":"file","evidence":"renew: the PDF opens in PDFKit","fail":"the PDF does not open"}]}"#,
+    "\n"
+);
 
 fn version_line() -> String {
     format!("mdi-convert {}", env!("CARGO_PKG_VERSION"))
@@ -54,6 +74,7 @@ struct Job {
 #[derive(Debug, PartialEq)]
 enum Action {
     Version,
+    Describe,
     Help,
     Convert(Job),
     Render(RenderJob),
@@ -80,6 +101,9 @@ fn parse(args: &[OsString]) -> Result<Action, Usage> {
     if let [only] = args {
         if only == "--version" {
             return Ok(Action::Version);
+        }
+        if only == "--describe" {
+            return Ok(Action::Describe);
         }
         if only == "--help" {
             return Ok(Action::Help);
@@ -377,7 +401,7 @@ fn run_render(job: RenderJob) -> ExitCode {
     }
 }
 
-/// `--help` and `--version`: their text on stdout, exit 0. A stdout that cannot be written (a
+/// `--help`, `--version` and `--describe`: their text on stdout, exit 0. A stdout that cannot be written (a
 /// closed pipe) is a write fault, exit 5, never a panic.
 fn to_stdout(text: &str) -> ExitCode {
     let mut out = std::io::stdout().lock();
@@ -395,6 +419,7 @@ fn main() -> ExitCode {
     match parse(&args) {
         Ok(Action::Version) => to_stdout(&format!("{}\n", version_line())),
         Ok(Action::Help) => to_stdout(USAGE),
+        Ok(Action::Describe) => to_stdout(DESCRIBE),
         Ok(Action::Convert(job)) => run(job),
         Ok(Action::Render(job)) => run_render(job),
         Err(Usage(why)) => {
@@ -430,7 +455,18 @@ mod tests {
     #[test]
     fn version_flag() {
         assert_eq!(parse(&args(&["--version"])), Ok(Action::Version));
-        assert_eq!(version_line(), "mdi-convert 0.1.0");
+        assert_eq!(
+            version_line(),
+            format!("mdi-convert {}", env!("CARGO_PKG_VERSION"))
+        );
+    }
+
+    #[test]
+    fn describe_flag() {
+        assert_eq!(parse(&args(&["--describe"])), Ok(Action::Describe));
+        assert!(DESCRIBE.starts_with(r#"{"contract":1,"tool":"mdi-convert","version":""#));
+        assert!(DESCRIBE.ends_with("}\n"));
+        assert!(USAGE.contains("--describe"));
     }
 
     #[test]
@@ -443,6 +479,9 @@ mod tests {
     fn version_and_help_stand_alone() {
         assert!(parse(&args(&["--version", "x"])).is_err());
         assert!(parse(&args(&["x", "--help"])).is_err());
+        assert!(parse(&args(&["--describe", "x"])).is_err());
+        assert!(parse(&args(&["x", "--describe"])).is_err());
+        assert!(parse(&args(&["--describe", "--version"])).is_err());
     }
 
     #[test]
