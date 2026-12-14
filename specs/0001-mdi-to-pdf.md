@@ -553,16 +553,17 @@ alone, like `--version`: anything else with it is exit 2; a stdout that cannot b
 what it takes, what it makes and which checks of RENEW's DESIGN §4 apply to it.
 
 ```json
-{ "contract": 1, "tool": "mdi-convert", "version": "0.1.0",
+{ "contract": 1, "tool": "mdi-convert", "version": "0.1.1",
   "input":  { "magic_hex": ["45502a00"], "name": "MDI document", "extensions": ["mdi"] },
   "output": { "extension": "pdf", "name": "PDF" },
   "checks": [
-    { "id": "C1", "name": "Every drawing known", "scope": "page", "evidence": "report: pages[].unsupported, pages[].unkeyed, pages[].marks", "fail": "page {page}: something on the page was not drawn" },
-    { "id": "C2", "name": "Text in = text out", "scope": "page", "evidence": "report: pages[].emf_text, pages[].marks.notes; compared with the PDF's extracted text", "fail": "page {page}: text differs from the original" },
+    { "id": "C1", "name": "Every drawing known", "scope": "page", "evidence": "report: pages[].unsupported, pages[].unkeyed, pages[].marks", "fail": "page {page}: something on the page was left out or may be drawn wrongly" },
+    { "id": "C2", "name": "Text in = text out", "scope": "page", "evidence": "report: pages[].emf_text, pages[].marks.notes; renew: compared with the PDF's text (PDFKit)", "fail": "page {page}: text differs from the original" },
     { "id": "C3", "name": "MODI's own text", "scope": "page", "evidence": "report: pages[].modi_text", "fail": "page {page}: words MODI read are missing" },
-    { "id": "C4", "name": "Picture matches", "scope": "page", "evidence": "command: render", "fail": "page {page}: the picture differs" },
+    { "id": "C4", "name": "Picture matches", "scope": "page", "evidence": "command: render; renew: compared with PDFKit's rendering", "fail": "page {page}: the picture differs" },
     { "id": "C5", "name": "Fonts installed", "scope": "page", "evidence": "report: pages[].fonts", "fail": "page {page}: a font was replaced" },
-    { "id": "F1", "name": "Page count", "scope": "file", "evidence": "report: output.units", "fail": "the PDF has a different number of pages" } ] }
+    { "id": "F1", "name": "Page count", "scope": "file", "evidence": "report: output.units", "fail": "the PDF has a different number of pages" },
+    { "id": "F2", "name": "PDF opens", "scope": "file", "evidence": "renew: the PDF opens in PDFKit", "fail": "the PDF does not open" } ] }
 ```
 
 It is written on one line, with a newline at the end; the keys and their order are as above. `magic_hex`
@@ -576,7 +577,7 @@ JSON, UTF-8. `report_version` changes whenever a caller would need to change. Ve
 
 ```json
 {
-  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.1.0",
+  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.1.1",
   "input": { "bytes": 123456, "sha256": "…" },
   "result": "converted",
   "font_search": { "files": 378, "cut": false }, "modi_text_cut": [],

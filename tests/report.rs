@@ -530,3 +530,59 @@ fn the_reader_refuses_what_json_refuses() {
     assert_eq!(v.get("b").str(), "\u{e9}\u{1F600}\n");
     assert_eq!(v.get("a").arr()[1].f64(), -2500.0);
 }
+
+/// How many values `path` (`a.b[].c`: `[]` is each element of an array) reaches in `v`; a null
+/// on the way reaches none.
+fn reach(v: &Value, path: &str) -> usize {
+    let (head, rest) = path.split_once('.').map_or((path, ""), |(h, r)| (h, r));
+    let (key, each) = head.strip_suffix("[]").map_or((head, false), |k| (k, true));
+    let Value::Obj(o) = v else { return 0 };
+    let Some((_, next)) = o.iter().find(|(k, _)| k == key) else {
+        return 0;
+    };
+    let items: Vec<&Value> = match (each, next) {
+        (false, n) => vec![n],
+        (true, Value::Arr(a)) => a.iter().collect(),
+        (true, _) => return 0,
+    };
+    if rest.is_empty() {
+        return items.len();
+    }
+    items.into_iter().map(|n| reach(n, rest)).sum()
+}
+
+/// Every `report:` path that `--describe` (spec 0001 §4.4) gives as evidence is in a real report:
+/// one of a vector page with marks and a picture page.
+#[test]
+fn every_report_path_describe_names_is_in_a_real_report() {
+    let spec = include_str!("../specs/0001-mdi-to-pdf.md");
+    let block = spec
+        .split("### 4.4 Describe")
+        .nth(1)
+        .and_then(|s| s.split("```json\n").nth(1))
+        .and_then(|s| s.split("```").next())
+        .expect("spec 0001 §4.4: its JSON block moved");
+    let describe = json::parse(block.as_bytes()).expect("the spec's JSON");
+    let (_, report) = run(&build_tiff(&[b1_vector_page(), g4_page(61, 17)]).bytes);
+    let mut seen = 0;
+    for check in describe.get("checks").arr() {
+        for part in check.get("evidence").str().split("; ") {
+            let Some(paths) = part.strip_prefix("report: ") else {
+                assert!(
+                    part.starts_with("command: ") || part.starts_with("renew: "),
+                    "{part}"
+                );
+                continue;
+            };
+            for path in paths.split(", ") {
+                assert!(
+                    reach(&report, path) > 0,
+                    "{} names {path}",
+                    check.get("id").str()
+                );
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen >= 8, "{seen} paths");
+}

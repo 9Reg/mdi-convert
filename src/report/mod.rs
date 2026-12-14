@@ -295,7 +295,7 @@ impl Report {
         out
     }
 
-    /// `pdf`, `dates` and `pages` of a refused report (Q1, awaiting 9Reg: empty).
+    /// `output`, `pdf`, `dates` and `pages` of a refused report (Q1, awaiting 9Reg: empty).
     fn refused_tail(&self, out: &mut Vec<u8>) {
         json::key(out, "output");
         json::null(out);

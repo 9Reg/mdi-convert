@@ -774,19 +774,19 @@ fn textless() -> Vec<Mark> {
 const AS_BEFORE: [(&str, &str); 4] = [
     (
         "picture, no marks",
-        "content 28:83206c244182d963 file 153627:b85a8727e8494c48",
+        "content 28:83206c244182d963 file 153627:23e2f5bfdbbd0def",
     ),
     (
         "picture, notes with no text",
-        "content 501:ea12c48507290c4f file 153965:3cecb15e5fb89a85",
+        "content 501:ea12c48507290c4f file 153965:8dfdb54b73dbe3c3",
     ),
     (
         "vector, no marks",
-        "content 224:f2ad2a66e6dba499 file 5539:77b3e90121f20db1",
+        "content 224:f2ad2a66e6dba499 file 5539:f4a864faaa4c06a8",
     ),
     (
         "vector, notes with no text",
-        "content 697:a0c3ab9d81dcd271 file 5761:c88f28a629df90c9",
+        "content 697:a0c3ab9d81dcd271 file 5761:05cdd92a606ad6b6",
     ),
 ];
 

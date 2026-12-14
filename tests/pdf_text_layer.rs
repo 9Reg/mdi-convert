@@ -613,7 +613,7 @@ fn fnv(bytes: &[u8]) -> u64 {
 /// That writer read neither text tag, so the same pages with the tags made the same PDF.
 /// Taken through `versionless` (the whole-file hash it replaced, 0x1d62_e878_8e21_8a79 and 30_622,
 /// was proved equal at 0.1.0).
-const BEFORE_THE_LAYER: (u64, usize) = (16_469_060_839_935_479_426, 30_607);
+const BEFORE_THE_LAYER: (u64, usize) = (4_203_714_007_207_458_093, 30_607);
 
 #[test]
 fn a_page_whose_layer_draws_nothing_is_the_pdf_made_before_the_layer() {

@@ -168,10 +168,27 @@ fn describe_prints_one_json_document_and_exits_0() {
         .iter()
         .map(|c| c.get("id").str())
         .collect();
-    assert_eq!(ids, ["C1", "C2", "C3", "C4", "C5", "F1"]);
+    assert_eq!(ids, ["C1", "C2", "C3", "C4", "C5", "F1", "F2"]);
     for c in d.get("checks").arr() {
         assert_eq!(c.keys(), ["id", "name", "scope", "evidence", "fail"]);
     }
+    // It is the spec's §4.4 block, word for word, with this crate's version.
+    let spec = include_str!("../specs/0001-mdi-to-pdf.md");
+    let block = spec
+        .split("### 4.4 Describe")
+        .nth(1)
+        .and_then(|s| s.split("```json\n").nth(1))
+        .and_then(|s| s.split("```").next())
+        .expect("spec 0001 §4.4: its JSON block moved");
+    let json::Value::Obj(mut want) = json::parse(block.as_bytes()).expect("the spec's JSON") else {
+        panic!("the spec's block is not an object");
+    };
+    want.iter_mut()
+        .find(|(k, _)| k == "version")
+        .expect("a version")
+        .1 = json::Value::Str(env!("CARGO_PKG_VERSION").to_string());
+    assert_eq!(d, json::Value::Obj(want));
+    assert!(out.stdout.ends_with(b"}\n") && !out.stdout[..out.stdout.len() - 1].contains(&b'\n'));
     // It stands alone, like `--version`.
     assert_eq!(run(&["--describe", "x"]).status.code(), Some(2));
 }

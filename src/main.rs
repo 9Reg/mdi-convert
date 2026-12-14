@@ -46,12 +46,13 @@ const DESCRIBE: &str = concat!(
     '"',
     r#","input":{"magic_hex":["45502a00"],"name":"MDI document","extensions":["mdi"]},"#,
     r#""output":{"extension":"pdf","name":"PDF"},"checks":["#,
-    r#"{"id":"C1","name":"Every drawing known","scope":"page","evidence":"report: pages[].unsupported, pages[].unkeyed, pages[].marks","fail":"page {page}: something on the page was not drawn"},"#,
-    r#"{"id":"C2","name":"Text in = text out","scope":"page","evidence":"report: pages[].emf_text, pages[].marks.notes; compared with the PDF's extracted text","fail":"page {page}: text differs from the original"},"#,
+    r#"{"id":"C1","name":"Every drawing known","scope":"page","evidence":"report: pages[].unsupported, pages[].unkeyed, pages[].marks","fail":"page {page}: something on the page was left out or may be drawn wrongly"},"#,
+    r#"{"id":"C2","name":"Text in = text out","scope":"page","evidence":"report: pages[].emf_text, pages[].marks.notes; renew: compared with the PDF's text (PDFKit)","fail":"page {page}: text differs from the original"},"#,
     r#"{"id":"C3","name":"MODI's own text","scope":"page","evidence":"report: pages[].modi_text","fail":"page {page}: words MODI read are missing"},"#,
-    r#"{"id":"C4","name":"Picture matches","scope":"page","evidence":"command: render","fail":"page {page}: the picture differs"},"#,
+    r#"{"id":"C4","name":"Picture matches","scope":"page","evidence":"command: render; renew: compared with PDFKit's rendering","fail":"page {page}: the picture differs"},"#,
     r#"{"id":"C5","name":"Fonts installed","scope":"page","evidence":"report: pages[].fonts","fail":"page {page}: a font was replaced"},"#,
-    r#"{"id":"F1","name":"Page count","scope":"file","evidence":"report: output.units","fail":"the PDF has a different number of pages"}]}"#,
+    r#"{"id":"F1","name":"Page count","scope":"file","evidence":"report: output.units","fail":"the PDF has a different number of pages"},"#,
+    r#"{"id":"F2","name":"PDF opens","scope":"file","evidence":"renew: the PDF opens in PDFKit","fail":"the PDF does not open"}]}"#,
     "\n"
 );
 

@@ -453,7 +453,7 @@ pub fn versionless(bytes: &[u8]) -> Vec<u8> {
     let id = b[at..at + 24].to_vec();
     b = replace(&b, &id, &[b'I'; 24]);
     // The Producer's version, up to the `)` or `<` that ends it.
-    b = replace_producer(b, b"mdi-convert ");
+    b = replace_producer(&b, b"mdi-convert ");
     // The xref lines `oooooooooo ggggg n`, `startxref`, and the XMP's `/Length`.
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
@@ -466,7 +466,7 @@ pub fn versionless(bytes: &[u8]) -> Vec<u8> {
         let is_xref = line.len() == 20
             && line[..10].iter().all(u8::is_ascii_digit)
             && line[10] == b' '
-            && line.ends_with(b" n\n");
+            && line[17] == b'n';
         if is_xref {
             out.extend_from_slice(b"0000000000");
             out.extend_from_slice(&line[10..]);
@@ -491,8 +491,9 @@ pub fn versionless(bytes: &[u8]) -> Vec<u8> {
     out
 }
 
-/// Every `mdi-convert <version>` of `b` with the version replaced by `V`.
-fn replace_producer(b: Vec<u8>, name: &[u8]) -> Vec<u8> {
+/// Every `name` followed by a version of `b`, with the version (any bytes up to the `)` or `<`
+/// that ends it: `0.1.1`, `0.1.10`, `0.2.0-rc.1`) replaced by `V`.
+fn replace_producer(b: &[u8], name: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(b.len());
     let mut i = 0;
     while i < b.len() {
@@ -500,7 +501,7 @@ fn replace_producer(b: Vec<u8>, name: &[u8]) -> Vec<u8> {
             out.extend_from_slice(name);
             out.push(b'V');
             i += name.len();
-            while i < b.len() && (b[i].is_ascii_digit() || b[i] == b'.') {
+            while i < b.len() && !matches!(b[i], b')' | b'<' | b'\n') {
                 i += 1;
             }
         } else {
