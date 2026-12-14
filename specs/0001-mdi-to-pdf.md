@@ -553,7 +553,7 @@ alone, like `--version`: anything else with it is exit 2; a stdout that cannot b
 what it takes, what it makes and which checks of RENEW's DESIGN §4 apply to it.
 
 ```json
-{ "contract": 1, "tool": "mdi-convert", "version": "0.1.1",
+{ "contract": 1, "tool": "mdi-convert", "version": "0.2.0",
   "input":  { "magic_hex": ["45502a00"], "name": "MDI document", "extensions": ["mdi"] },
   "output": { "extension": "pdf", "name": "PDF" },
   "checks": [
@@ -577,7 +577,7 @@ JSON, UTF-8. `report_version` changes whenever a caller would need to change. Ve
 
 ```json
 {
-  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.1.1",
+  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.2.0",
   "input": { "bytes": 123456, "sha256": "…" },
   "result": "converted",
   "font_search": { "files": 378, "cut": false }, "modi_text_cut": [],

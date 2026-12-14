@@ -13,7 +13,10 @@ write-beside on a NAS share; `render` (§4.2), one page to a PNG; the whole-file
 
 ## Next
 
-0. `--describe` and report version 2 are on branch `mdi-76/describe-report-v2` for RENEW's converter contract (2026-12-14).
+0. **0.2.0:** `--describe` and report version 2 for RENEW's converter contract, merged (PR 3, 2026-12-14); the
+   version is bumped on `mdi-77/release-0.2.0` (minor: a new `report_version`, spec 0002 §2). After its merge:
+   build and publish the release (spec 0002 §2), then RENEW pulls it. 0.1.1's slow render test failed in debug
+   builds (it passes in release); 0.2.0 ignores it in debug (`2e66f1e`).
 1. Before a public release of the sources: the README's Sources section is the public list; `specs/SOURCES.md` is
 authoritative (each source in `PROVENANCE.md` first).
 

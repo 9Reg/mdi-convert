@@ -39,7 +39,7 @@ self-documenting: run it with `--help`.
 
 ## Status
 
-The current version is 0.1.1. Releases are tags named
+The current version is 0.2.0. Releases are tags named
 `mdi-convert-<version>-<12-digit commit>` on the `dist` branch, with binaries for:
 
 - macOS, Apple silicon (arm64)
@@ -57,6 +57,7 @@ mdi-convert [--report <report.json>] [--font-dir <dir>]... [--creator <text>] <i
 mdi-convert render --page <n> --dpi <d> [--font-dir <dir>]... <input.mdi> <output.png>
 mdi-convert --help
 mdi-convert --version
+mdi-convert --describe
 ```
 
 **Convert.** Writes `<output.pdf>`, which must not exist: mdi-convert never
@@ -78,6 +79,11 @@ given dpi, from the same drawing the PDF is made from but through a separate
 rasteriser. It exists so a caller can compare the PDF, drawn by an unrelated
 renderer, against it: two renderers agreeing is the check.
 
+**Describe.** `mdi-convert --describe` prints one JSON document saying what the
+converter takes (MDI, by its magic bytes), what it makes (PDF) and which checks
+a caller can run on its output, each with the report field it reads. It reads
+no file. Its fields are in [spec 0001 §4.4](specs/0001-mdi-to-pdf.md).
+
 Nothing is written to stdout or stderr on success. On failure stderr holds one
 line, prefixed `mdi-convert: `, and it never contains page text.
 
@@ -94,9 +100,10 @@ line, prefixed `mdi-convert: `, and it never contains page text.
 
 ### The report
 
-A JSON file, UTF-8, with a `report_version` (1). It holds the input's size and
-SHA-256; the result (`converted` or `refused`, and for a refusal its code,
-page and detail); the PDF's page count, size and SHA-256; the dates and where
+A JSON file, UTF-8, with a `report_version` (2), the converter contract it
+meets (`contract`: 1), the `tool` and its `version`. It holds the input's size
+and SHA-256; the result (`converted` or `refused`, and for a refusal its code,
+page and detail); the output's size, SHA-256 and page count (`output`); the dates and where
 the creation date came from; and one entry per page. A page's entry gives its
 kind (`vector`, `ptc`, `ptc-grey`, `blcr`, `blct` or `g4`), pixel size and dpi,
 how its text layer was made, the records and marks that were left out, the
