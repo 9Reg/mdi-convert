@@ -429,6 +429,7 @@ mdi-convert [--report <report.json>] [--font-dir <dir>]... [--creator <text>] <i
 mdi-convert render --page <n> --dpi <d> [--font-dir <dir>]... <input.mdi> <output.png>
 mdi-convert --help
 mdi-convert --version
+mdi-convert --describe
 ```
 
 ### 4.1 Convert
@@ -524,7 +525,7 @@ So a refused file whose report cannot be written is 5, not 3; a refused file wit
 with nothing written. `render`'s one exception: a `--page` past the last page is 2, decided once the input
 is parsed (after 5 for reading it, before anything is written), §4.2.
 
-Nothing is written on stdout or stderr on success (`--help` and `--version` write to stdout). stderr
+Nothing is written on stdout or stderr on success (`--help`, `--version` and `--describe` write to stdout). stderr
 holds one line a fault, prefixed `mdi-convert: `, in the program's fixed words; every control character
 in it (a newline in a path, too) is written `\u{..}`, so one fault is one line:
 
@@ -542,19 +543,46 @@ stderr messages name the problem and the page; they **never contain page text**:
 refusal's code, page and detail (§7), an I/O error's words, never a byte of the input other than as a
 number.
 
+### 4.4 Describe
+
+`mdi-convert --describe` writes one JSON document on stdout and exits 0. It is fixed text compiled
+into the program (only `version` is the crate's), so it reads no file and needs no font. It stands
+alone, like `--version`: anything else with it is exit 2; a stdout that cannot be written is exit 5
+*(Claude's call)*. Its purpose: RENEW runs converters as plugins that meet one contract
+(`../lumento-renew/specs/CONVERTER-CONTRACT.md`, §2 to §4, 2026-12-14); this is how a converter says
+what it takes, what it makes and which checks of RENEW's DESIGN §4 apply to it.
+
+```json
+{ "contract": 1, "tool": "mdi-convert", "version": "0.1.0",
+  "input":  { "magic_hex": ["45502a00"], "name": "MDI document", "extensions": ["mdi"] },
+  "output": { "extension": "pdf", "name": "PDF" },
+  "checks": [
+    { "id": "C1", "name": "Every drawing known", "scope": "page", "evidence": "report: pages[].unsupported, pages[].unkeyed, pages[].marks", "fail": "page {page}: something on the page was not drawn" },
+    { "id": "C2", "name": "Text in = text out", "scope": "page", "evidence": "report: pages[].emf_text, pages[].marks.notes; compared with the PDF's extracted text", "fail": "page {page}: text differs from the original" },
+    { "id": "C3", "name": "MODI's own text", "scope": "page", "evidence": "report: pages[].modi_text", "fail": "page {page}: words MODI read are missing" },
+    { "id": "C4", "name": "Picture matches", "scope": "page", "evidence": "command: render", "fail": "page {page}: the picture differs" },
+    { "id": "C5", "name": "Fonts installed", "scope": "page", "evidence": "report: pages[].fonts", "fail": "page {page}: a font was replaced" },
+    { "id": "F1", "name": "Page count", "scope": "file", "evidence": "report: output.units", "fail": "the PDF has a different number of pages" } ] }
+```
+
+It is written on one line, with a newline at the end; the keys and their order are as above. `magic_hex`
+is the bytes a file starts with (`45 50 2a 00`, the header of MDI-FORMAT, "EP*" and a zero), in lower-case hex.
+`{page}` in `fail` is replaced by the caller with the page's number. `scope` is `page` or `file`. The
+meanings of the checks are RENEW's DESIGN §4; the wording here is the words a person reads *(Claude's call)*.
+
 ## 5. Report
 
-JSON, UTF-8. `report_version` changes whenever a caller would need to change. Version 1:
+JSON, UTF-8. `report_version` changes whenever a caller would need to change. Version 2:
 
 ```json
 {
-  "report_version": 1,
-  "mdi_convert": "0.1.0",
+  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.1.0",
   "input": { "bytes": 123456, "sha256": "…" },
   "result": "converted",
   "font_search": { "files": 378, "cut": false }, "modi_text_cut": [],
   "refusal": null,
-  "pdf": { "pages": 18, "profile": "PDF/A-2u", "bytes": 234567, "sha256": "…" },
+  "output": { "bytes": 234567, "sha256": "…", "units": 18 },
+  "pdf": { "profile": "PDF/A-2u" },
   "dates": { "created": "2005-03-01T10:22:31", "created_from": "tiff-306", "modified": "2026-11-22T14:40:02+00:00" },
   "pages": [
     {
@@ -589,12 +617,14 @@ JSON, UTF-8. `report_version` changes whenever a caller would need to change. Ve
 ```
 
 Every page has every key; a key that does not apply to its kind is `null` (lists: empty). `report_version`
-stays 1: no release has written a report yet.
+is **2** *(Claude's call)*: the first four keys and `output` are the shared core of RENEW's converter contract (2026-12-14), which every converter writes alike; `mdi_convert` became `tool` and `version`, and `bytes`, `sha256` and the page count (now `units`) moved from `pdf` to `output`. No caller read version 1, so nothing was kept for it.
 
 Strings are UTF-8; `"` and `\` are escaped, every control character U+0000 to U+001F is written `\u00XX` (as §8 counts it), nothing else is escaped. A face name's lone surrogate is U+FFFD. Hashes are lower-case hex. `dpi` is a number, not always whole (`72.5`). `dates.created` is the conversion moment, with its zone, when `created_from` is `conversion`.
 
 | Field | Meaning |
 |---|---|
+| `contract`, `tool`, `version` | the contract's version the report follows (§4.4's `contract`), this program's name and its version |
+| `output` | the PDF: `bytes`, `sha256`, and `units`, its page count (RENEW's file check F1: equal to the MDI's pages); `null` on a refused file. `pdf` holds only the `profile`, and is `null` on a refused file too |
 | `input` | `bytes` and `sha256` of the bytes read: for a file over 2 GiB (§8), its first 2 GiB + 1 |
 | `kind` | §2's table |
 | `text_layer` | `"emf"`: the page's text is the drawing's own; `"drawn"`: the invisible layer of §3b; `"none"`: the page has no words, or none of its words is drawn (`words_skipped` says how many were not); `"dropped: <reason>"`: §3b's fault, by its name there |
@@ -616,7 +646,7 @@ know, is for a person). C2's input on a picture page is the notes' text, in orde
 text is left out of it: MODI did not read it.
 
 - `refusal` (when `result` is `"refused"`): `{ "page": n or null, "code": "...", "detail": "..." }`, `code`
-  from §7. A refused file's report holds nothing else: `pages` is `[]`, `pdf` and `dates` are `null`, `modi_text_cut` is `[]`; `font_search` is as it stood *(Claude's call, awaiting 9Reg)*.
+  from §7. A refused file's report holds nothing else: `pages` is `[]`, `output`, `pdf` and `dates` are `null`, `modi_text_cut` is `[]`; `font_search` is as it stood *(Claude's call, awaiting 9Reg)*.
 - `unsupported` (vector pages): every record skipped as unsupported, by type, with the page area it would have drawn
   when that can be known (else `null`); a record no rule draws (a pattern the writer has no rule for) is here
   with `area` null; a picture the writer leaves out is here with its box, once a record. Empty list = the page

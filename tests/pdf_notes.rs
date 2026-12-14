@@ -741,6 +741,9 @@ fn digest(bytes: Vec<u8>) -> String {
     let pdf = Pdf::parse(bytes.clone());
     let page = pdf.pages()[0];
     let c = inflate(&pdf.content_of(page).stream);
+    // The file without what depends on the program's version (`versionless`), so the pin holds
+    // across releases and still moves at any other change; the pins were set at 0.1.0.
+    let bytes = reader::versionless(&bytes);
     format!(
         "content {}:{:016x} file {}:{:016x}",
         c.len(),
@@ -764,25 +767,26 @@ fn textless() -> Vec<Mark> {
     ]
 }
 
+/// The file hashes are of `versionless` bytes (the whole-file hashes they replaced were proved equal at 0.1.0).
 /// What `git archive ffd3915` (the commit before notes' text was drawn) gives for the same pages,
 /// by `digest`; the same code ran there with `add_marked_page` and `add_marked_vector_page` as they
 /// were (no `faces`).
 const AS_BEFORE: [(&str, &str); 4] = [
     (
         "picture, no marks",
-        "content 28:83206c244182d963 file 153643:80b9c102c7df267f",
+        "content 28:83206c244182d963 file 153627:b85a8727e8494c48",
     ),
     (
         "picture, notes with no text",
-        "content 501:ea12c48507290c4f file 153981:76d0512ed12731b3",
+        "content 501:ea12c48507290c4f file 153965:3cecb15e5fb89a85",
     ),
     (
         "vector, no marks",
-        "content 224:f2ad2a66e6dba499 file 5553:486c1c36aa0f02ba",
+        "content 224:f2ad2a66e6dba499 file 5539:77b3e90121f20db1",
     ),
     (
         "vector, notes with no text",
-        "content 697:a0c3ab9d81dcd271 file 5775:659a0f8b7a5a699d",
+        "content 697:a0c3ab9d81dcd271 file 5761:c88f28a629df90c9",
     ),
 ];
 

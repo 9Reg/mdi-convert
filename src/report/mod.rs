@@ -24,7 +24,9 @@ pub use page::{
 };
 
 /// The report's `report_version`.
-pub const VERSION: u64 = 1;
+pub const VERSION: u64 = 2;
+/// The `contract` the report's shared core follows (RENEW's converter contract, version 1).
+pub const CONTRACT: u64 = 1;
 /// The `pdf.profile`.
 pub const PROFILE: &str = "PDF/A-2u";
 
@@ -222,14 +224,8 @@ impl Report {
         json::key(&mut out, "refusal");
         json::null(&mut out);
         out.push(b',');
-        json::key(&mut out, "pdf");
+        json::key(&mut out, "output");
         out.push(b'{');
-        json::key(&mut out, "pages");
-        json::u64_value(&mut out, done.pages);
-        out.push(b',');
-        json::key(&mut out, "profile");
-        json::write_str(&mut out, PROFILE);
-        out.push(b',');
         json::key(&mut out, "bytes");
         json::u64_value(&mut out, done.pdf.len() as u64);
         out.push(b',');
@@ -237,6 +233,15 @@ impl Report {
         let mut h = sha256::Sha256::new();
         h.update(done.pdf);
         json::write_str(&mut out, &sha256::hex(&h.finish()));
+        out.push(b',');
+        json::key(&mut out, "units");
+        json::u64_value(&mut out, done.pages);
+        out.push(b'}');
+        out.push(b',');
+        json::key(&mut out, "pdf");
+        out.push(b'{');
+        json::key(&mut out, "profile");
+        json::write_str(&mut out, PROFILE);
         out.push(b'}');
         out.push(b',');
         json::key(&mut out, "dates");
@@ -292,6 +297,9 @@ impl Report {
 
     /// `pdf`, `dates` and `pages` of a refused report (Q1, awaiting 9Reg: empty).
     fn refused_tail(&self, out: &mut Vec<u8>) {
+        json::key(out, "output");
+        json::null(out);
+        out.push(b',');
         json::key(out, "pdf");
         json::null(out);
         out.push(b',');
@@ -309,7 +317,13 @@ impl Report {
         json::key(&mut out, "report_version");
         json::u64_value(&mut out, VERSION);
         out.push(b',');
-        json::key(&mut out, "mdi_convert");
+        json::key(&mut out, "contract");
+        json::u64_value(&mut out, CONTRACT);
+        out.push(b',');
+        json::key(&mut out, "tool");
+        json::write_str(&mut out, "mdi-convert");
+        out.push(b',');
+        json::key(&mut out, "version");
         json::write_str(&mut out, env!("CARGO_PKG_VERSION"));
         out.push(b',');
         json::key(&mut out, "input");
@@ -525,14 +539,14 @@ mod tests {
         r.add_page(&picture_page()).unwrap();
         let got = finish(r);
         let want = [
-            r#"{"report_version":1,"mdi_convert":""#,
+            r#"{"report_version":2,"contract":1,"tool":"mdi-convert","version":""#,
             env!("CARGO_PKG_VERSION"),
             r#"","input":{"bytes":3,"sha256":""#,
             ABC,
             r#""},"result":"converted","font_search":{"files":378,"cut":false},"modi_text_cut":[],"#,
-            r#""refusal":null,"pdf":{"pages":2,"profile":"PDF/A-2u","bytes":3,"sha256":""#,
+            r#""refusal":null,"output":{"bytes":3,"sha256":""#,
             ABC,
-            r#""},"dates":{"created":"2005-03-01T10:22:31","created_from":"tiff-306","modified":"2026-11-22T14:40:02+00:00"},"#,
+            r#"","units":2},"pdf":{"profile":"PDF/A-2u"},"dates":{"created":"2005-03-01T10:22:31","created_from":"tiff-306","modified":"2026-11-22T14:40:02+00:00"},"#,
             r#""pages":["#,
             &vector_json(),
             ",",
@@ -575,7 +589,7 @@ mod tests {
 
     #[test]
     fn keys_of_each_kind_are_pinned() {
-        // report_version 1 (plan D10): a change here is a change of the report's version.
+        // report_version 2 (plan D10): a change here is a change of the report's version.
         let mut r = Report::new(b"abc");
         r.add_page(&vector_page()).unwrap();
         r.add_page(&picture_page()).unwrap();
@@ -584,7 +598,9 @@ mod tests {
         let second = all.iter().rposition(|k| k == "page").unwrap();
         let top = joined(&[
             "report_version",
-            "mdi_convert",
+            "contract",
+            "tool",
+            "version",
             "input",
             "bytes",
             "sha256",
@@ -594,16 +610,17 @@ mod tests {
             "cut",
             "modi_text_cut",
             "refusal",
-            "pdf",
-            "pages",
-            "pages",
-            "profile",
+            "output",
             "bytes",
             "sha256",
+            "units",
+            "pdf",
+            "profile",
             "dates",
             "created",
             "created_from",
             "modified",
+            "pages",
         ]);
         let mut head = all[..first].to_vec();
         head.sort();
@@ -852,13 +869,13 @@ mod tests {
         ))
         .unwrap();
         let want = [
-            r#"{"report_version":1,"mdi_convert":""#,
+            r#"{"report_version":2,"contract":1,"tool":"mdi-convert","version":""#,
             env!("CARGO_PKG_VERSION"),
             r#"","input":{"bytes":3,"sha256":""#,
             ABC,
             r#""},"result":"refused","font_search":{"files":0,"cut":true},"modi_text_cut":[],"#,
             r#""refusal":{"page":2,"code":"compression","detail":"5"},"#,
-            r#""pdf":null,"dates":null,"pages":[]}"#,
+            r#""output":null,"pdf":null,"dates":null,"pages":[]}"#,
         ]
         .concat();
         assert_eq!(out, want);

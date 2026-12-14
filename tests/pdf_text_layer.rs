@@ -611,7 +611,9 @@ fn fnv(bytes: &[u8]) -> u64 {
 /// The one-page PDF of `bare(600, 400)` as the writer of `origin/main` at 27684d4 (before the
 /// layer was drawn) made it through `add_marked_page` with no mark, by [`fnv`], and its length.
 /// That writer read neither text tag, so the same pages with the tags made the same PDF.
-const BEFORE_THE_LAYER: (u64, usize) = (0x1d62_e878_8e21_8a79, 30_622);
+/// Taken through `versionless` (the whole-file hash it replaced, 0x1d62_e878_8e21_8a79 and 30_622,
+/// was proved equal at 0.1.0).
+const BEFORE_THE_LAYER: (u64, usize) = (16_469_060_839_935_479_426, 30_607);
 
 #[test]
 fn a_page_whose_layer_draws_nothing_is_the_pdf_made_before_the_layer() {
@@ -653,6 +655,9 @@ fn a_page_whose_layer_draws_nothing_is_the_pdf_made_before_the_layer() {
             (state, skipped),
             "{name}"
         );
+        // Without what depends on the program's version (`versionless`): the pin holds across
+        // releases and still moves at any other change. Set at 0.1.0.
+        let bytes = reader::versionless(&bytes);
         assert_eq!((fnv(&bytes), bytes.len()), BEFORE_THE_LAYER, "{name}");
     }
     // `add_page`, which goes through `add_picture_page` with no layer, makes it too.
@@ -664,5 +669,6 @@ fn a_page_whose_layer_draws_nothing_is_the_pdf_made_before_the_layer() {
         .unwrap()
         .finish()
         .unwrap();
+    let bytes = reader::versionless(&bytes);
     assert_eq!((fnv(&bytes), bytes.len()), BEFORE_THE_LAYER);
 }

@@ -423,3 +423,90 @@ pub fn ttf(glyphs: u16, noise: u16, units_per_em: u16, name: &str) -> Vec<u8> {
     }
     out
 }
+
+/// A PDF of this program with what depends on the program's version taken out, so a test can pin
+/// the bytes of the writer without moving at every release. Four things carry the version, and
+/// only these are changed: the Producer (in the Info and in the XMP, `mdi-convert <version>`), the
+/// document's id (a hash of the bytes, so it moves with the Producer; the same 24 characters in the
+/// trailer and twice in the XMP), and the numbers that count the bytes after the Producer (the
+/// xref offsets, `startxref` and the XMP's `/Length`). Each is replaced by a fixed text; every other
+/// byte stays, so a change of the writer still changes the result.
+pub fn versionless(bytes: &[u8]) -> Vec<u8> {
+    fn replace(b: &[u8], from: &[u8], to: &[u8]) -> Vec<u8> {
+        let mut out = Vec::with_capacity(b.len());
+        let mut i = 0;
+        while i < b.len() {
+            if b[i..].starts_with(from) {
+                out.extend_from_slice(to);
+                i += from.len();
+            } else {
+                out.push(b[i]);
+                i += 1;
+            }
+        }
+        out
+    }
+    let find = |b: &[u8], what: &[u8]| b.windows(what.len()).position(|w| w == what);
+    let mut b = bytes.to_vec();
+    // The id: 24 characters of base64 in the trailer's `/ID[(...)(...)]`.
+    let at = find(&b, b"/ID[(").expect("an /ID") + 5;
+    let id = b[at..at + 24].to_vec();
+    b = replace(&b, &id, &[b'I'; 24]);
+    // The Producer's version, up to the `)` or `<` that ends it.
+    b = replace_producer(b, b"mdi-convert ");
+    // The xref lines `oooooooooo ggggg n`, `startxref`, and the XMP's `/Length`.
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let line_end = b[i..]
+            .iter()
+            .position(|c| *c == b'\n')
+            .map_or(b.len(), |p| i + p + 1);
+        let line = &b[i..line_end];
+        let is_xref = line.len() == 20
+            && line[..10].iter().all(u8::is_ascii_digit)
+            && line[10] == b' '
+            && line.ends_with(b" n\n");
+        if is_xref {
+            out.extend_from_slice(b"0000000000");
+            out.extend_from_slice(&line[10..]);
+        } else if out.ends_with(b"startxref\n") {
+            out.extend_from_slice(b"0\n");
+        } else {
+            out.extend_from_slice(line);
+        }
+        i = line_end;
+    }
+    // `/Length` of the stream that opens with the XMP packet.
+    if let Some(x) = find(&out, b"<?xpacket")
+        && let Some(l) = out[..x].windows(8).rposition(|w| w == b"/Length ")
+    {
+        let from = l + 8;
+        let digits = out[from..]
+            .iter()
+            .take_while(|c| c.is_ascii_digit())
+            .count();
+        out.splice(from..from + digits, *b"0");
+    }
+    out
+}
+
+/// Every `mdi-convert <version>` of `b` with the version replaced by `V`.
+fn replace_producer(b: Vec<u8>, name: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i..].starts_with(name) {
+            out.extend_from_slice(name);
+            out.push(b'V');
+            i += name.len();
+            while i < b.len() && (b[i].is_ascii_digit() || b[i] == b'.') {
+                i += 1;
+            }
+        } else {
+            out.push(b[i]);
+            i += 1;
+        }
+    }
+    out
+}

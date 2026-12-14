@@ -792,10 +792,14 @@ fn the_same_input_gives_the_same_bytes() {
         one,
         write_with(&file, &later, Budget::new(), |_| ()).unwrap()
     );
-    // A change of this is a change of every PDF: meant, or a fault. The version is in it.
+    // A change of this is a change of every PDF: meant, or a fault. The version is in it, so what
+    // depends on it is taken out first (`versionless`): the pin then holds across releases, and
+    // still moves at any other change. Pinned at 0.1.0, where the whole-file hash it replaced
+    // (18_553, 2_854_850_470_165_635_915) was proved equal.
+    let one = reader::versionless(&one);
     assert_eq!(
         (one.len(), fnv(&one)),
-        (18_553, 2_854_850_470_165_635_915),
+        (18_538, 1_284_716_537_656_546_778),
         "this version of mdi-convert (Producer, Info and XMP), krilla, miniz_oxide or the writer \
          changed: look at which, then set the length and the hash"
     );

@@ -93,14 +93,17 @@ const PAGE_KEYS: [&str; 20] = [
 ];
 
 /// Every top-level key in §5's order.
-const TOP_KEYS: [&str; 10] = [
+const TOP_KEYS: [&str; 13] = [
     "report_version",
-    "mdi_convert",
+    "contract",
+    "tool",
+    "version",
     "input",
     "result",
     "font_search",
     "modi_text_cut",
     "refusal",
+    "output",
     "pdf",
     "dates",
     "pages",
@@ -108,7 +111,10 @@ const TOP_KEYS: [&str; 10] = [
 
 fn check_top(file: &[u8], report: &Value, result: &str) {
     assert_eq!(report.keys(), TOP_KEYS);
-    assert_eq!(report.get("report_version").u64(), 1);
+    assert_eq!(report.get("report_version").u64(), 2);
+    assert_eq!(report.get("contract").u64(), 1);
+    assert_eq!(report.get("tool").str(), "mdi-convert");
+    assert_eq!(report.get("version").str(), env!("CARGO_PKG_VERSION"));
     assert_eq!(report.get("result").str(), result);
     let input = report.get("input");
     assert_eq!(input.get("bytes").u64(), file.len() as u64);
@@ -127,11 +133,11 @@ fn a_vector_page_with_a_text_record_reports_its_text_font_and_records() {
     assert_eq!(done.outcome, Outcome::Converted);
     check_top(&file, &report, "converted");
     let pdf = done.pdf.as_ref().expect("a PDF");
-    let p = report.get("pdf");
-    assert_eq!(p.get("pages").u64(), 1);
-    assert_eq!(p.get("profile").str(), "PDF/A-2u");
-    assert_eq!(p.get("bytes").u64(), pdf.len() as u64);
-    assert_eq!(p.get("sha256").str(), sha(pdf));
+    let o = report.get("output");
+    assert_eq!(o.get("units").u64(), 1);
+    assert_eq!(o.get("bytes").u64(), pdf.len() as u64);
+    assert_eq!(o.get("sha256").str(), sha(pdf));
+    assert_eq!(report.get("pdf").get("profile").str(), "PDF/A-2u");
     assert!(report.get("font_search").is_null(), "no search given");
     let dates = report.get("dates");
     assert_eq!(dates.get("created_from").str(), "conversion");

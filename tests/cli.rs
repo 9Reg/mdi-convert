@@ -140,7 +140,40 @@ fn run(args: &[&str]) -> std::process::Output {
 fn version_prints_and_exits_0() {
     let out = run(&["--version"]);
     assert_eq!(out.status.code(), Some(0));
-    assert_eq!(String::from_utf8_lossy(&out.stdout), "mdi-convert 0.1.0\n");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout),
+        format!("mdi-convert {}\n", env!("CARGO_PKG_VERSION"))
+    );
+}
+
+#[test]
+fn describe_prints_one_json_document_and_exits_0() {
+    let out = run(&["--describe"]);
+    assert_eq!(out.status.code(), Some(0));
+    assert!(out.stderr.is_empty());
+    let d = json::parse(&out.stdout).expect("JSON");
+    assert_eq!(
+        d.keys(),
+        ["contract", "tool", "version", "input", "output", "checks"]
+    );
+    assert_eq!(d.get("contract").u64(), 1);
+    assert_eq!(d.get("tool").str(), "mdi-convert");
+    assert_eq!(d.get("version").str(), env!("CARGO_PKG_VERSION"));
+    assert_eq!(d.get("input").get("magic_hex").arr()[0].str(), "45502a00");
+    assert_eq!(d.get("input").get("extensions").arr()[0].str(), "mdi");
+    assert_eq!(d.get("output").get("extension").str(), "pdf");
+    let ids: Vec<&str> = d
+        .get("checks")
+        .arr()
+        .iter()
+        .map(|c| c.get("id").str())
+        .collect();
+    assert_eq!(ids, ["C1", "C2", "C3", "C4", "C5", "F1"]);
+    for c in d.get("checks").arr() {
+        assert_eq!(c.keys(), ["id", "name", "scope", "evidence", "fail"]);
+    }
+    // It stands alone, like `--version`.
+    assert_eq!(run(&["--describe", "x"]).status.code(), Some(2));
 }
 
 #[test]
@@ -197,7 +230,7 @@ fn converts_with_a_report_and_a_creator() {
     assert_eq!(rep.get("result").str(), "converted");
     assert_eq!(rep.get("input").get("sha256").str(), sha(&file));
     assert_eq!(rep.get("input").get("bytes").u64(), file.len() as u64);
-    assert_eq!(rep.get("pdf").get("sha256").str(), sha(&pdf_bytes));
+    assert_eq!(rep.get("output").get("sha256").str(), sha(&pdf_bytes));
     assert_eq!(creator_of(&Pdf::parse(pdf_bytes)), "made up 1.0");
 }
 
@@ -528,7 +561,7 @@ fn a_newline_in_a_path_stays_on_one_line() {
 /// N7: `--help` and `--version` into a pipe nobody reads: exit 5 with one line, never a panic.
 #[test]
 fn help_and_version_into_a_closed_pipe_are_exit_5_not_a_panic() {
-    for flag in ["--help", "--version"] {
+    for flag in ["--help", "--version", "--describe"] {
         let (reader, writer) = std::io::pipe().expect("pipe");
         drop(reader);
         let out = Command::new(env!("CARGO_BIN_EXE_mdi-convert"))
