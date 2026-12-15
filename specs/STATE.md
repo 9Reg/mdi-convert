@@ -30,6 +30,7 @@ authoritative (each source in `PROVENANCE.md` first).
 - `render`'s time is bounded by its charge, ~0.5 ns a unit; tuning the weights and margins is Claude's to decide (2026-12-11).
 - A refused file's report is empty; the pre-pass always runs; `render` does one page a run (2026-12-10).
 - A killed process's temporary files are removed by RENEW (2026-12-10).
+- With `--report` a kill between the two renames leaves the PDF (renamed first) whole beside the report's empty claim; spec 0001 §4.1 says so, and a test covers a fault after the first rename that finds another file at its name (Claude's call, 2026-12-15).
 - Colour pages exact; text notes' text shown (2026-11-24); the input read whole (2026-12-03).
 - The picture mark's 7,991 samples off is the bar (2026-12-05).
 
