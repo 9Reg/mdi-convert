@@ -854,6 +854,33 @@ mod tests {
         assert!(fs::read(&b).unwrap().is_empty());
     }
 
+    /// The first output is renamed into place, then another file takes its name, then the second
+    /// output's rename is refused: the first is not removed (the path holds another file), and the
+    /// error names the second.
+    #[test]
+    fn an_output_renamed_then_replaced_is_not_removed_when_the_next_rename_fails() {
+        let d = Dir::new("out-rollback-replaced");
+        let a = d.p("a.pdf");
+        let b = d.p("a.json");
+        let tmp_b = d.p(".mdi-convert-1-1.tmp");
+        let other = d.p("other");
+        fs::write(&other, b"theirs").unwrap();
+        let (a2, other2, tmp2) = (a.clone(), other.clone(), tmp_b.clone());
+        let e = publish_with(&[(&a, b"pdf"), (&b, b"json")], 1, 0, &mut |i| {
+            if i == 1 {
+                fs::rename(&other2, &a2).unwrap();
+                fs::remove_file(&tmp2).unwrap();
+                fs::write(&tmp2, b"theirs too").unwrap();
+            }
+        })
+        .unwrap_err();
+        assert_eq!(e.path, tmp_b);
+        assert_eq!(e.left_behind, [not_ours(&a), not_ours(&tmp_b)]);
+        assert_eq!(fs::read(&a).unwrap(), b"theirs");
+        assert_eq!(fs::read(&tmp_b).unwrap(), b"theirs too");
+        assert!(!b.exists());
+    }
+
     /// N9: the temporary file is checked before it is renamed: another file at its name is
     /// neither renamed into place nor removed.
     #[test]

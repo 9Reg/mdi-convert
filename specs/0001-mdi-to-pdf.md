@@ -474,6 +474,13 @@ mdi-convert --describe
 - **What a kill leaves** (no signal handler): at most `.mdi-convert-<pid>-<k>.tmp` files beside the
   output (on a share, possibly of 0 bytes whatever was written: measured), and, in the window between
   claim and rename, an empty file at the output's name.
+  With `--report` there are two outputs, renamed one after the other, the PDF first and the report
+  second (each over its own claim, all claims made before the first rename). A kill between the two
+  renames leaves the PDF whole at its name beside the report's empty claim and the report's
+  temporary file; no order avoids it, and the run is done only at its last rename. A fault (not a
+  kill) after the first rename removes that output again, only while its handle is held and the path
+  still holds the same device and inode; another file put there meanwhile stays, named in the
+  write fault.
 - **Early check:** before the input is read, `<output.pdf>` and the `--report` path are looked up
   without following a link; one that exists (a file, a directory, a link, a dangling link) is exit 4,
   even when the other's look-up met an I/O fault (else that fault is exit 5). Advisory: the claims
