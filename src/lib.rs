@@ -25,6 +25,7 @@ pub mod container;
 pub mod convert;
 pub mod date;
 pub mod draw;
+pub mod earlier;
 pub mod emf;
 pub mod font;
 pub mod input;
