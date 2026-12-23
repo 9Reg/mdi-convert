@@ -1,8 +1,8 @@
-c9f95e7e6c1e6f7733cb4ebbe09fffa661b62d5d3ede4d08dc0abe79a0da5e08  BUILD_INFO.txt
-e9cb8f43b275177c099072259f90d6b6828bea90f10d030cc2acf4eb4cd3a34b  mdi-convert/linux-arm64/mdi-convert
-8717c5067b3d0c802ebd34a27658e786a863c00a378b38b52ba87fa5e1f4e90d  mdi-convert/linux-x86-64/mdi-convert
-b454e213aa37f01a0d887cfd1073ce9b31c827a75be778ecdfbe39999cc6e6aa  mdi-convert/macos-arm64/mdi-convert
-1c142323d74bf9bc559fdc83fc22c88e282a74e57acd10adb1a902355ab20113  third-party/mdi-convert-linux-arm64/entries.tsv
+c173f2a6cb60932a040a489371417f809e7543c36b3c9eba6c9bdea10029088e  BUILD_INFO.txt
+75fa41c05a0b2f8e638a9ce6291450077e61348e992a60db219267b0686fc315  mdi-convert/linux-arm64/mdi-convert
+4ee2f15add01dd1fa3bce8c932f5abd415005809ec3516e6cd951fbf7c0f9f48  mdi-convert/linux-x86-64/mdi-convert
+2d09b070b4fba725b4500d51afbce8e39971108d7461f208292d15a1e988d321  mdi-convert/macos-arm64/mdi-convert
+bd9375d95d49ea19b878f22bd07fd5aac324f201895f5332f5707236f48b94f4  third-party/mdi-convert-linux-arm64/entries.tsv
 c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747  third-party/mdi-convert-linux-arm64/licenses/abseil-LICENSE
 6a2b8845d0fb72fc449ec96fe78965a004df1037404b1846653b74e7d376f49f  third-party/mdi-convert-linux-arm64/licenses/abseil-NOTICE
 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  third-party/mdi-convert-linux-arm64/licenses/addr2line-0.25.1-LICENSE-APACHE
@@ -149,8 +149,8 @@ c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  third-party/md
 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745  third-party/mdi-convert-linux-arm64/licenses/zune-jpeg-0.5.15-LICENSE-MIT
 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c  third-party/mdi-convert-linux-arm64/licenses/zune-jpeg-0.5.15-LICENSE-ZLIB
 849e2a3bf7c47d2028cf76e78e008e33ac37dbff44b3265d9101eed6874330ca  third-party/mdi-convert-linux-arm64/source/krilla-0.8.2-patched.tar.gz
-b339fa1fd41e1f656448964f87f6e3d9326bee97b8258b6883dfeebe8bab0ead  third-party/mdi-convert-linux-arm64/source/mdi-convert-0.2.0-40f4d6ec87f1.tar.gz
-ef9e5363ade8626289ec42b6679ee9cd88e45b5388fc59b707bc793836c1d219  third-party/mdi-convert-linux-x86-64/entries.tsv
+5ba7879db05f0bd86edd2fd65100b8833c8a7358e3475a0b0d7237c0f4c16d97  third-party/mdi-convert-linux-arm64/source/mdi-convert-0.3.0-f6c50945327e.tar.gz
+2364bac623feec412ac4a732596422dbf5a1900b803b5b62a80cc540334f2690  third-party/mdi-convert-linux-x86-64/entries.tsv
 c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747  third-party/mdi-convert-linux-x86-64/licenses/abseil-LICENSE
 6a2b8845d0fb72fc449ec96fe78965a004df1037404b1846653b74e7d376f49f  third-party/mdi-convert-linux-x86-64/licenses/abseil-NOTICE
 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  third-party/mdi-convert-linux-x86-64/licenses/addr2line-0.25.1-LICENSE-APACHE
@@ -297,8 +297,8 @@ c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  third-party/md
 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745  third-party/mdi-convert-linux-x86-64/licenses/zune-jpeg-0.5.15-LICENSE-MIT
 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c  third-party/mdi-convert-linux-x86-64/licenses/zune-jpeg-0.5.15-LICENSE-ZLIB
 849e2a3bf7c47d2028cf76e78e008e33ac37dbff44b3265d9101eed6874330ca  third-party/mdi-convert-linux-x86-64/source/krilla-0.8.2-patched.tar.gz
-b339fa1fd41e1f656448964f87f6e3d9326bee97b8258b6883dfeebe8bab0ead  third-party/mdi-convert-linux-x86-64/source/mdi-convert-0.2.0-40f4d6ec87f1.tar.gz
-28987141b924dc322661a1d83f9a0a1b0f08ffd7201d6a4a2835daa40e879ca1  third-party/mdi-convert-macos-arm64/entries.tsv
+5ba7879db05f0bd86edd2fd65100b8833c8a7358e3475a0b0d7237c0f4c16d97  third-party/mdi-convert-linux-x86-64/source/mdi-convert-0.3.0-f6c50945327e.tar.gz
+090056eccde3a07cf5140fe5ce12c81d9653e821ed588c2513b30815fa65ad4b  third-party/mdi-convert-macos-arm64/entries.tsv
 c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747  third-party/mdi-convert-macos-arm64/licenses/abseil-LICENSE
 6a2b8845d0fb72fc449ec96fe78965a004df1037404b1846653b74e7d376f49f  third-party/mdi-convert-macos-arm64/licenses/abseil-NOTICE
 a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  third-party/mdi-convert-macos-arm64/licenses/addr2line-0.25.1-LICENSE-APACHE
@@ -451,4 +451,4 @@ c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  third-party/md
 d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745  third-party/mdi-convert-macos-arm64/licenses/zune-jpeg-0.5.15-LICENSE-MIT
 d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c  third-party/mdi-convert-macos-arm64/licenses/zune-jpeg-0.5.15-LICENSE-ZLIB
 849e2a3bf7c47d2028cf76e78e008e33ac37dbff44b3265d9101eed6874330ca  third-party/mdi-convert-macos-arm64/source/krilla-0.8.2-patched.tar.gz
-b339fa1fd41e1f656448964f87f6e3d9326bee97b8258b6883dfeebe8bab0ead  third-party/mdi-convert-macos-arm64/source/mdi-convert-0.2.0-40f4d6ec87f1.tar.gz
+5ba7879db05f0bd86edd2fd65100b8833c8a7358e3475a0b0d7237c0f4c16d97  third-party/mdi-convert-macos-arm64/source/mdi-convert-0.3.0-f6c50945327e.tar.gz
