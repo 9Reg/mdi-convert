@@ -8,6 +8,7 @@ mod json;
 
 use std::ffi::OsStr;
 use std::fs;
+use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output, Stdio};
 use std::time::{Duration, Instant};
@@ -226,6 +227,19 @@ fn what_is_not_a_readable_regular_file_of_the_cap_gives_the_clock() {
     let made = Command::new("mkfifo").arg(&fifo).status().expect("mkfifo");
     assert!(made.success());
     clock(&fifo, "fifo-out");
+
+    // One with a writer and the form in it is not even read: what was put in first still comes out first.
+    let mut held = fs::File::options()
+        .read(true)
+        .write(true)
+        .open(&fifo)
+        .expect("open");
+    held.write_all(FORM).expect("the form");
+    clock(&fifo, "held-fifo-out");
+    held.write_all(&[0; FORM.len()]).expect("what follows");
+    let mut first = [0; FORM.len()];
+    held.read_exact(&mut first).expect("what is in it");
+    assert_eq!(first, FORM, "the FIFO was read");
 
     // One byte over 256 MiB, all but the form a hole.
     let large = d.put("large", FORM);
