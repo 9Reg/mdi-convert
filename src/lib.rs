@@ -31,6 +31,7 @@ pub mod input;
 pub mod limits;
 pub mod marks;
 pub mod ole2;
+mod open;
 pub mod output;
 pub mod pdf;
 mod png_filter;
