@@ -17,6 +17,30 @@ pub(crate) struct Fields {
     pub second: u8,
 }
 
+impl Fields {
+    /// Reads `YYYYMMDDHHMMSS`: digits alone, a day that the Gregorian calendar has (from year 1 on)
+    /// and a time from 00:00:00 to 23:59:59.
+    fn from_digits(digits: &[u8; 14]) -> Option<Fields> {
+        if !digits.iter().all(u8::is_ascii_digit) {
+            return None;
+        }
+        let &[y0, y1, y2, y3, mo0, mo1, d0, d1, h0, h1, mi0, mi1, s0, s1] = digits;
+        let two = |tens: u8, ones: u8| (tens - b'0') * 10 + (ones - b'0');
+        let fields = Fields {
+            year: u16::from(two(y0, y1)) * 100 + u16::from(two(y2, y3)),
+            month: two(mo0, mo1),
+            day: two(d0, d1),
+            hour: two(h0, h1),
+            minute: two(mi0, mi1),
+            second: two(s0, s1),
+        };
+        let day = fields.year >= 1
+            && fields.day >= 1
+            && fields.day <= days_of_month(fields.year, fields.month);
+        (day && fields.hour < 24 && fields.minute < 60 && fields.second < 60).then_some(fields)
+    }
+}
+
 impl fmt::Display for Fields {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
@@ -48,51 +72,15 @@ impl LocalTime {
     #[must_use]
     pub fn from_tag(tag: &Tag<'_>) -> Option<LocalTime> {
         let value: &[u8; 20] = tag.bytes()?.try_into().ok()?;
-        for (&byte, form) in value.iter().zip(b"dddd:dd:dd dd:dd:dd\0") {
-            let fits = match form {
-                b'd' => byte.is_ascii_digit(),
-                _ => byte == *form,
-            };
-            if !fits {
-                return None;
-            }
-        }
+        #[rustfmt::skip]
         let &[
-            y0,
-            y1,
-            y2,
-            y3,
-            _,
-            mo0,
-            mo1,
-            _,
-            d0,
-            d1,
-            _,
-            h0,
-            h1,
-            _,
-            mi0,
-            mi1,
-            _,
-            s0,
-            s1,
-            _,
-        ] = value;
-        let two = |tens: u8, ones: u8| (tens - b'0') * 10 + (ones - b'0');
-        let fields = Fields {
-            year: u16::from(two(y0, y1)) * 100 + u16::from(two(y2, y3)),
-            month: two(mo0, mo1),
-            day: two(d0, d1),
-            hour: two(h0, h1),
-            minute: two(mi0, mi1),
-            second: two(s0, s1),
+            y0, y1, y2, y3, b':', mo0, mo1, b':', d0, d1, b' ',
+            h0, h1, b':', mi0, mi1, b':', s0, s1, 0,
+        ] = value else {
+            return None;
         };
-        let day = fields.year >= 1
-            && fields.day >= 1
-            && fields.day <= days_of_month(fields.year, fields.month);
-        (day && fields.hour < 24 && fields.minute < 60 && fields.second < 60)
-            .then_some(LocalTime(fields))
+        Fields::from_digits(&[y0, y1, y2, y3, mo0, mo1, d0, d1, h0, h1, mi0, mi1, s0, s1])
+            .map(LocalTime)
     }
 
     pub(crate) fn fields(self) -> Fields {
@@ -106,6 +94,9 @@ impl fmt::Display for LocalTime {
     }
 }
 
+/// The year the system's clock counts from: no moment is before it.
+const FIRST_YEAR: u16 = 1970;
+
 /// The moment of a conversion, to the second, in UTC. `Display` is the report's
 /// `2026-11-22T14:40:02+00:00`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -116,6 +107,24 @@ impl Moment {
     #[must_use]
     pub fn now() -> Moment {
         SystemTime::now().into()
+    }
+
+    /// Reads `YYYYMMDDHHMMSS`, a time in UTC: digits alone, a day that the Gregorian calendar has, a
+    /// time from 00:00:00 to 23:59:59 and a year a moment can have, 1970 to 9999. `None` for anything
+    /// else: nothing is brought to the nearer end, as a clock is.
+    ///
+    /// ```
+    /// use mdi_convert::date::Moment;
+    ///
+    /// let moment = Moment::from_digits(b"20261122144002").unwrap();
+    /// assert_eq!(moment.to_string(), "2026-11-22T14:40:02+00:00");
+    /// assert_eq!(Moment::from_digits(b"20260230144002"), None);
+    /// ```
+    #[must_use]
+    pub fn from_digits(digits: &[u8; 14]) -> Option<Moment> {
+        Fields::from_digits(digits)
+            .filter(|fields| fields.year >= FIRST_YEAR)
+            .map(Moment)
     }
 
     pub(crate) fn fields(self) -> Fields {
@@ -135,7 +144,7 @@ impl From<SystemTime> for Moment {
             .min(LAST_DAY * DAY + DAY - 1);
 
         let (mut days, rest) = (seconds / DAY, seconds % DAY);
-        let (mut year, mut month) = (1970, 1);
+        let (mut year, mut month) = (FIRST_YEAR, 1);
         loop {
             let of_year = if is_leap(year) { 366 } else { 365 };
             if days < of_year {
@@ -345,6 +354,45 @@ mod tests {
         assert_eq!(moment(last), "9999-12-31T23:59:59+00:00");
         assert_eq!(moment(last + 1), "9999-12-31T23:59:59+00:00");
         assert_eq!(moment(1 << 50), "9999-12-31T23:59:59+00:00");
+    }
+
+    #[test]
+    fn a_moment_is_read_from_its_digits_and_nothing_is_repaired() {
+        let read = |digits: &[u8; 14]| Moment::from_digits(digits).map(|m| m.to_string());
+        for (digits, want) in [
+            (b"19700101000000", "1970-01-01T00:00:00+00:00"),
+            (b"20261125090807", "2026-11-25T09:08:07+00:00"),
+            (b"20280229235959", "2028-02-29T23:59:59+00:00"),
+            (b"99991231235959", "9999-12-31T23:59:59+00:00"),
+        ] {
+            assert_eq!(read(digits).unwrap(), want);
+        }
+        for bad in [
+            b"19691231235959",
+            b"00010101000000",
+            b"00000101000000",
+            b"20260230000000",
+            b"20270229000000",
+            b"20260001000000",
+            b"20261301000000",
+            b"20260100000000",
+            b"20260101240000",
+            b"20260101006000",
+            b"20260101000060",
+            b"2026010100000a",
+            b" 2026010100000",
+            b"-2026010100000",
+            b"2026010100000\0",
+        ] {
+            assert_eq!(read(bad), None, "{}", String::from_utf8_lossy(bad));
+        }
+        // What the clock gave is read back the same.
+        let now = Moment::now();
+        let digits: Vec<u8> = now.to_string().bytes().filter(u8::is_ascii_digit).collect();
+        assert_eq!(
+            Moment::from_digits(digits[..14].try_into().unwrap()),
+            Some(now)
+        );
     }
 
     #[test]

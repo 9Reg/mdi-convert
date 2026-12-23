@@ -39,7 +39,7 @@ self-documenting: run it with `--help`.
 
 ## Status
 
-The current version is 0.2.0. Releases are tags named
+The current version is 0.3.0. Releases are tags named
 `mdi-convert-<version>-<12-digit commit>` on the `dist` branch, with binaries for:
 
 - macOS, Apple silicon (arm64)
@@ -53,7 +53,7 @@ standalone tool: anything that can run a binary and read a file can use it.
 ## Usage
 
 ```
-mdi-convert [--report <report.json>] [--font-dir <dir>]... [--creator <text>] <input.mdi> <output.pdf>
+mdi-convert [--report <report.json>] [--font-dir <dir>]... [--creator <text>] [--as-earlier <earlier.pdf>] <input.mdi> <output.pdf>
 mdi-convert render --page <n> --dpi <d> [--font-dir <dir>]... <input.mdi> <output.png>
 mdi-convert --help
 mdi-convert --version
@@ -73,6 +73,11 @@ file.
   Liberation font.
 - `--creator <text>` sets the PDF's Creator field. The Producer is always
   `mdi-convert <version>`.
+- `--as-earlier <earlier.pdf>` takes the moment of conversion from a PDF an
+  earlier run made, instead of from the clock. The same MDI, creator, fonts and
+  version then give the same bytes, so an existing PDF can be proved to be this
+  file's by comparing. A file that names no such moment is passed over silently
+  and the clock is used.
 
 **Render.** `mdi-convert render` draws one page (1-based) to a PNG at the
 given dpi, from the same drawing the PDF is made from but through a separate

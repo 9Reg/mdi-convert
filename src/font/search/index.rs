@@ -8,6 +8,8 @@ use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
 
+use crate::open::open_without_waiting;
+
 use super::super::face::{self, Style};
 use super::super::name::MAX_NAME_TABLE;
 use super::super::sfnt::{self, be16, be32};
@@ -36,70 +38,6 @@ pub(super) const CANDIDATE_BYTES: u64 = 80;
 /// What the index holds for a file's path besides its bytes: its `PathBuf` (24) and room for the
 /// list to double.
 pub(super) const PATH_BYTES: u64 = 48;
-
-/// `O_NONBLOCK` of `open(2)`: std does not name it and the program has no `libc` crate. Its value
-/// is fixed by each system's ABI: 4 on macOS and the BSDs (macOS's checked by compiling
-/// `O_NONBLOCK` against the macOS 27.2 SDK's `fcntl.h`), 0o4000 on Linux but on MIPS and SPARC
-/// (checked by the FIFO test, which fails with the flag off). Spec 0001 §3b, "The walk".
-#[cfg(any(
-    target_os = "macos",
-    target_os = "ios",
-    target_os = "freebsd",
-    target_os = "openbsd",
-    target_os = "netbsd",
-    target_os = "dragonfly"
-))]
-const O_NONBLOCK: Option<i32> = Some(0x0004);
-#[cfg(all(
-    any(target_os = "linux", target_os = "android"),
-    not(any(
-        target_arch = "mips",
-        target_arch = "mips64",
-        target_arch = "sparc",
-        target_arch = "sparc64"
-    ))
-))]
-const O_NONBLOCK: Option<i32> = Some(0o4000);
-/// Elsewhere the flag is not set: the walk's own check of the file's type is all there is.
-#[cfg(all(
-    unix,
-    not(any(
-        target_os = "macos",
-        target_os = "ios",
-        target_os = "freebsd",
-        target_os = "openbsd",
-        target_os = "netbsd",
-        target_os = "dragonfly"
-    )),
-    not(all(
-        any(target_os = "linux", target_os = "android"),
-        not(any(
-            target_arch = "mips",
-            target_arch = "mips64",
-            target_arch = "sparc",
-            target_arch = "sparc64"
-        ))
-    ))
-))]
-const O_NONBLOCK: Option<i32> = None;
-
-/// `path` opened for reading, on unix with `O_NONBLOCK`.
-#[cfg(unix)]
-fn open_without_waiting(path: &Path) -> std::io::Result<File> {
-    use std::os::unix::fs::OpenOptionsExt;
-    let mut options = std::fs::OpenOptions::new();
-    options.read(true);
-    if let Some(flag) = O_NONBLOCK {
-        options.custom_flags(flag);
-    }
-    options.open(path)
-}
-
-/// `path` opened for reading, as std opens it.
-#[cfg(not(unix))]
-fn open_without_waiting(path: &Path) -> std::io::Result<File> {
-    File::open(path)
-}
 
 /// Why a read gave nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

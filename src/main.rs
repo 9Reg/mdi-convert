@@ -21,6 +21,7 @@ use std::process::ExitCode;
 
 use mdi_convert::convert::{Options, Outcome, convert};
 use mdi_convert::date::Moment;
+use mdi_convert::earlier;
 use mdi_convert::font::search::{Dirs, Limits, Search};
 use mdi_convert::input;
 use mdi_convert::limits::MAX_INPUT_BYTES;
@@ -30,7 +31,7 @@ use mdi_convert::render::{self, MAX_DPI, MAX_PAGE, RenderOptions, Rendered};
 
 const USAGE: &str = "\
 usage:
-  mdi-convert [--report <report.json>] [--font-dir <dir>]... [--creator <text>] <input.mdi> <output.pdf>
+  mdi-convert [--report <report.json>] [--font-dir <dir>]... [--creator <text>] [--as-earlier <earlier.pdf>] <input.mdi> <output.pdf>
   mdi-convert render --page <n> --dpi <d> [--font-dir <dir>]... <input.mdi> <output.png>
   mdi-convert --help
   mdi-convert --version
@@ -45,7 +46,7 @@ const DESCRIBE: &str = concat!(
     env!("CARGO_PKG_VERSION"),
     '"',
     r#","input":{"magic_hex":["45502a00"],"name":"MDI document","extensions":["mdi"]},"#,
-    r#""output":{"extension":"pdf","name":"PDF"},"checks":["#,
+    r#""output":{"extension":"pdf","name":"PDF"},"as_earlier":true,"checks":["#,
     r#"{"id":"C1","name":"Every drawing known","scope":"page","evidence":"report: pages[].unsupported, pages[].unkeyed, pages[].marks","fail":"page {page}: something on the page was left out or may be drawn wrongly"},"#,
     r#"{"id":"C2","name":"Text in = text out","scope":"page","evidence":"report: pages[].emf_text, pages[].marks.notes; renew: compared with the PDF's text (PDFKit)","fail":"page {page}: text differs from the original"},"#,
     r#"{"id":"C3","name":"MODI's own text","scope":"page","evidence":"report: pages[].modi_text; renew: every word found in the PDF's text (PDFKit)","fail":"page {page}: words MODI read are missing"},"#,
@@ -68,6 +69,7 @@ struct Job {
     report: Option<PathBuf>,
     font_dirs: Vec<PathBuf>,
     creator: Option<String>,
+    as_earlier: Option<PathBuf>,
 }
 
 /// What a command line asks for, before anything is done.
@@ -96,7 +98,8 @@ struct Usage(&'static str);
 
 /// Reads the arguments (without the program's name): options and the two positionals in any
 /// order, `--` ends the options, an option takes the next argument whatever it starts with,
-/// `--report` and `--creator` at most once, `--font-dir` any number, `--opt=value` not taken.
+/// `--report`, `--creator` and `--as-earlier` at most once, `--font-dir` any number, `--opt=value` not
+/// taken.
 fn parse(args: &[OsString]) -> Result<Action, Usage> {
     if let [only] = args {
         if only == "--version" {
@@ -119,6 +122,7 @@ fn parse(args: &[OsString]) -> Result<Action, Usage> {
     let mut positional: Vec<PathBuf> = Vec::new();
     let mut report: Option<PathBuf> = None;
     let mut creator: Option<String> = None;
+    let mut as_earlier: Option<PathBuf> = None;
     let mut font_dirs = Vec::new();
     let mut options_end = false;
     let mut rest = args.iter();
@@ -154,6 +158,12 @@ fn parse(args: &[OsString]) -> Result<Action, Usage> {
                     return Err(Usage("--creator given twice"));
                 }
             }
+            Some("--as-earlier") => {
+                let value = rest.next().ok_or(Usage("--as-earlier needs a value"))?;
+                if as_earlier.replace(PathBuf::from(value)).is_some() {
+                    return Err(Usage("--as-earlier given twice"));
+                }
+            }
             _ => return Err(Usage("unknown option")),
         }
     }
@@ -170,6 +180,7 @@ fn parse(args: &[OsString]) -> Result<Action, Usage> {
         report,
         font_dirs,
         creator,
+        as_earlier,
     }))
 }
 
@@ -186,8 +197,8 @@ fn number(value: &OsString, max: u32, why: &'static str) -> Result<u32, Usage> {
 }
 
 /// The arguments of `render` (spec 0001 §4.2, §4.3), those after the word: `--page` and `--dpi`
-/// once each, `--font-dir` any number, the two paths, `--` as in a conversion; `--report` and
-/// `--creator` are not taken.
+/// once each, `--font-dir` any number, the two paths, `--` as in a conversion; `--report`,
+/// `--creator` and `--as-earlier` are not taken.
 fn parse_render(args: &[OsString]) -> Result<Action, Usage> {
     let mut positional: Vec<PathBuf> = Vec::new();
     let mut page: Option<u32> = None;
@@ -224,8 +235,10 @@ fn parse_render(args: &[OsString]) -> Result<Action, Usage> {
                 let value = rest.next().ok_or(Usage("--font-dir needs a value"))?;
                 font_dirs.push(PathBuf::from(value));
             }
-            Some("--report" | "--creator") => {
-                return Err(Usage("render does not take --report or --creator"));
+            Some("--report" | "--creator" | "--as-earlier") => {
+                return Err(Usage(
+                    "render does not take --report, --creator or --as-earlier",
+                ));
             }
             _ => return Err(Usage("unknown option")),
         }
@@ -312,9 +325,11 @@ fn run(job: Job) -> ExitCode {
             return ExitCode::from(5);
         }
     };
-    // 4. The moment, once; the search; the conversion.
+    // 4. The moment, once: the earlier output's when it has one, else the clock's; the search; the
+    // conversion.
+    let moment = job.as_earlier.as_deref().and_then(earlier::moment_of);
     let options = Options {
-        moment: Moment::now(),
+        moment: moment.unwrap_or_else(Moment::now),
         creator: job.creator,
         search: Some(Search::new(
             Dirs::platform(job.font_dirs),
@@ -490,6 +505,7 @@ mod tests {
         assert_eq!(j.input, PathBuf::from("a.mdi"));
         assert_eq!(j.output, PathBuf::from("b.pdf"));
         assert!(j.report.is_none() && j.font_dirs.is_empty() && j.creator.is_none());
+        assert!(j.as_earlier.is_none());
     }
 
     #[test]
@@ -500,6 +516,8 @@ mod tests {
             "a.mdi",
             "--creator",
             "me 1",
+            "--as-earlier",
+            "old.pdf",
             "--report",
             "r.json",
             "--font-dir",
@@ -511,6 +529,7 @@ mod tests {
         assert_eq!(j.report, Some(PathBuf::from("r.json")));
         assert_eq!(j.font_dirs, [PathBuf::from("d1"), PathBuf::from("d2")]);
         assert_eq!(j.creator.as_deref(), Some("me 1"));
+        assert_eq!(j.as_earlier, Some(PathBuf::from("old.pdf")));
     }
 
     #[test]
@@ -529,10 +548,14 @@ mod tests {
         assert_eq!(fault(&["a", "b", "--report"]), "--report needs a value");
         assert_eq!(fault(&["a", "b", "--font-dir"]), "--font-dir needs a value");
         assert_eq!(fault(&["a", "b", "--creator"]), "--creator needs a value");
+        assert_eq!(
+            fault(&["a", "b", "--as-earlier"]),
+            "--as-earlier needs a value"
+        );
     }
 
     #[test]
-    fn report_and_creator_at_most_once() {
+    fn report_creator_and_as_earlier_at_most_once() {
         assert_eq!(
             fault(&["--report", "r", "--report", "s", "a", "b"]),
             "--report given twice"
@@ -540,6 +563,10 @@ mod tests {
         assert_eq!(
             fault(&["--creator", "x", "--creator", "y", "a", "b"]),
             "--creator given twice"
+        );
+        assert_eq!(
+            fault(&["--as-earlier", "x", "--as-earlier", "x", "a", "b"]),
+            "--as-earlier given twice"
         );
     }
 
@@ -565,6 +592,7 @@ mod tests {
     #[test]
     fn an_option_with_an_equals_sign_is_not_taken() {
         assert_eq!(fault(&["--report=r", "a", "b"]), "unknown option");
+        assert_eq!(fault(&["--as-earlier=x", "a", "b"]), "unknown option");
         assert_eq!(fault(&["--bogus", "a", "b"]), "unknown option");
         assert_eq!(fault(&["-x", "a", "b"]), "unknown option");
     }
@@ -664,10 +692,10 @@ mod tests {
             fault(&["render", "--page", "1", "--dpi", "9", "a", "b", "c"]),
             "expected an input and an output"
         );
-        for opt in ["--report", "--creator"] {
+        for opt in ["--report", "--creator", "--as-earlier"] {
             assert_eq!(
                 fault(&["render", opt, "x", "--page", "1", "--dpi", "9", "a", "b"]),
-                "render does not take --report or --creator"
+                "render does not take --report, --creator or --as-earlier"
             );
         }
         assert_eq!(fault(&["render", "--bogus", "a", "b"]), "unknown option");
@@ -739,6 +767,11 @@ mod tests {
         let j = parse(&[odd.clone(), OsString::from("b")]);
         assert_eq!(
             j.map(|a| matches!(a, Action::Convert(j) if j.input.as_os_str() == odd)),
+            Ok(true)
+        );
+        let j = parse(&["--as-earlier".into(), odd.clone(), "a".into(), "b".into()]);
+        assert_eq!(
+            j.map(|a| matches!(a, Action::Convert(j) if j.as_earlier == Some(odd.into()))),
             Ok(true)
         );
     }

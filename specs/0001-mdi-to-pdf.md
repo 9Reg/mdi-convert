@@ -425,7 +425,7 @@ Everything here is checked by our code **before** krilla gets it, for pages, mar
 ## 4. Command line
 
 ```
-mdi-convert [--report <report.json>] [--font-dir <dir>]... [--creator <text>] <input.mdi> <output.pdf>
+mdi-convert [--report <report.json>] [--font-dir <dir>]... [--creator <text>] [--as-earlier <earlier.pdf>] <input.mdi> <output.pdf>
 mdi-convert render --page <n> --dpi <d> [--font-dir <dir>]... <input.mdi> <output.png>
 mdi-convert --help
 mdi-convert --version
@@ -490,7 +490,7 @@ mdi-convert --describe
   is exit 5 (`not a regular file`), nothing read or written.
 - **Arguments:** options and the two paths in any order; `--` ends the options (a path after it may
   start with `-`). Each option takes the next argument as its value, whatever it starts with.
-  `--report` and `--creator` at most once, `--font-dir` any number (past 64 the search is cut, §8, not
+  `--report`, `--creator` and `--as-earlier` at most once, `--font-dir` any number (past 64 the search is cut, §8, not
   a usage error). `--opt=value` is not taken. Paths are taken as bytes (a name need not be UTF-8);
   `--creator` must be UTF-8. `<output.pdf>` and `--report` the same path as given is a usage error;
   two spellings of one file meet at the second claim (exit 4, the first claim removed). `render` as the
@@ -501,6 +501,14 @@ mdi-convert --describe
 - `--report` writes the report (§5) to that path, same rules; without it, no report.
 - `--creator` sets the PDF's "Creator" (e.g. `lumento RENEW 1.0`). The "Producer" is always
   `mdi-convert <version>`.
+- `--as-earlier <earlier.pdf>` writes the output as the run that made that PDF would have: the moment
+  of conversion, the one thing a run takes from its clock, is read from that file ("The moment of an
+  earlier output", §6.2). The same MDI, `--creator`, fonts and version of `mdi-convert` then give the
+  same bytes again, so a caller that finds an output already there can prove it is this file's.
+  A file that gives no moment is no fault: nothing is said, the clock is used and the exit code is
+  what it would have been. The report's `dates.modified` is the moment written, whichever it was.
+  Only the moment is taken from that file, and it is never written to: named as the output or the report
+  too, it exists, so exit 4 as for any other.
 - A refused file (§7) writes no PDF; with `--report`, the report says why.
 
 ### 4.2 Render
@@ -510,7 +518,7 @@ fonts the PDF uses, through a separate rasteriser. A picture page is its decoded
 them; at the page's own dpi nothing is resampled, at another dpi pixels are averaged by area *(Claude's call)*, by MDI-FORMAT §13.7's integer rule: a target whose weights fall short of 65,536 by more than 128 is divided by its weight sum, so white stays white; any other target is as the old rule gave it (ruled by 9Reg, 2026-12-10; the key picture unchanged). RENEW compares it with Apple's own rendering of the
 PDF page (its check C4): two unrelated renderers agreeing is the point. Same never-overwrite rule.
 
-**Arguments** *(Claude's calls)*: `--page` (1 to 10,000) and `--dpi` (1 to 2400), each once, decimal digits only, both required; `--font-dir` any number; `--` and the two paths as in §4.1; `--report` and `--creator` are usage errors (exit 2, before anything is read). One page a run: each call reads the whole file, its fonts and the pre-pass again. Measured (mdi-65 S7; release, the program run as a process, 300 dpi, best of 2, a 6-CPU container on a 32 GB Mac smaller than the one of earlier numbers): on the five largest local files (84 to 123 MB, 39 to 72 pages, all picture pages) one call took 0.37 to 0.96 s (a file's mean 0.46 to 0.87 s), so a call a page for every page is 0.24 to 0.39 times the file's conversion (73 to 141 s); one page a run stays, a range is not needed.
+**Arguments** *(Claude's calls)*: `--page` (1 to 10,000) and `--dpi` (1 to 2400), each once, decimal digits only, both required; `--font-dir` any number; `--` and the two paths as in §4.1; `--report`, `--creator` and `--as-earlier` are usage errors (exit 2, before anything is read). One page a run: each call reads the whole file, its fonts and the pre-pass again. Measured (mdi-65 S7; release, the program run as a process, 300 dpi, best of 2, a 6-CPU container on a 32 GB Mac smaller than the one of earlier numbers): on the five largest local files (84 to 123 MB, 39 to 72 pages, all picture pages) one call took 0.37 to 0.96 s (a file's mean 0.46 to 0.87 s), so a call a page for every page is 0.24 to 0.39 times the file's conversion (73 to 141 s); one page a run stays, a range is not needed.
 **Output size**: a picture page `round(N x d / dpi)` a side (N its pixels, dpi that side's own, N itself when `d` equals it), a vector page `round(side in points x d / 72)`, at least 1. Past 20,000 a side or 120 Mpx: `too-large` (exit 3) on that page, before anything is decoded, no PNG.
 **A page past the last** is exit 2 (`--page past the last page (<count>)`), decided once the input is parsed and before anything is written: the caller's mistake, not the file's. Render looks only at the container and the page asked for.
 **Built so far** (mdi-65 S2-S6): picture pages with their marks; the PNG is 8-bit RGB with an `sRGB` chunk and nothing else. A vector page is its drawing list as a conversion makes it (the same faces and pre-pass, so a missing or damaged embedded face's letters are the mirror rule over the whole file's codes, as in the PDF, §3a; the pre-pass runs for a vector page only, a picture page's notes being Unicode *(Claude's call, mdi-69 review 4)*), drawn by tiny-skia on white: device pixels to output pixels by `scale(d / 72) · cm` (a map not finite or not a quarter turn is exit 1); fills by their rule and strokes (caps, joins, miter limit) anti-aliased; a stroke is always its outline filled non-zero, so a line under one pixel wide is drawn at its area's coverage, not as a hairline *(Claude's call)*; a clip rectangle of no area draws nothing; a shape not wholly inside its clip rectangle (met with the page grown by 1024 px) is cut to it (§8 "Clip masks"). Charged by §8's rule (points walked, again for each cut; each box's pixels on the page, a stroke's grown by half the pen and 1 px) before the work; past the total `too-large`, no PNG; a cut shape past 2^24 points `too-large`. A dashed stroke is dashed by §8's rule and each lot of runs stroked as a solid one; a period under 1/4 output px along the shorter axis is drawn solid. A drawing under clip pieces is drawn through the one mask (§8 "Clip masks"), built and charged at the first drawing under a set of pieces other than the one it holds (a box drawn through it is charged 64 a pixel, §8); a piece of fewer than two points draws nothing, one of no area clips everything away. A picture is its box (the unit square under its place) filled with its crop's pixels as a pattern, sampled nearest, after the drawing's shapes and under its clip as a shape is: an image in its own colours, Multiply in that blend mode, a stencil its paint where the pixel is `on` and nothing elsewhere, ALPHABLEND its premultiplied pixels over what is under, a channel over its alpha clamped to it; record 123's strip is decoded by the picture pages' decoder down to the crop's last row, and one that does not decode is left out, as in the PDF (§8 "`render`'s pictures"). A pattern brush's fill is its cell repeated from the brush origin, 1 device px a sample, sampled nearest, as the PDF's tiling pattern; the SRCINVERT trio's polygon is one more mask piece after the drawing's pieces and clips all of its drawing, as the PDF's own clip does (§8 "`render`'s pattern brushes and the trio's polygon"). A text run is its glyphs' outlines, read unhinted by skrifa from the proved font, glyph i at `origin + axes · (the advances before it, 0)` scaled `size / unitsPerEm`, filled non-zero after the drawing's shapes and before its picture, through the same box and mask (a run in a blank font has no ink and is not drawn); each glyph is charged 16 a point (counted once a glyph of a font, then from that count at each draw) and its em square's or its outline's box's pixels, whichever is more (64 a pixel under a mask, §8), before it is filled; a glyph skrifa will not draw is drawn as nothing (mdi-65 S6). A vector page's marks go over its drawing by the same rules as a picture page's, at d *(Claude's calls, mdi-65 S6)*: read as the PDF reads them, at the page's own dpi (so a point is refused past 2^24 page pixels as there), a stroke's points then scaled by d over the page's dpi, and the rest (tips, pens, note and picture boxes) taken at d; the PDF puts page pixel p at p × 72 / dpi points and the output has d / 72 pixels a point, so both put a mark at p × d / dpi. The 16 × cap is of the output's pixels, as is each mark's cost. A page whose marks draw nothing is the page without marks, byte for byte. A text note's text is drawn over its fill on both page kinds *(Claude's calls, mdi-65 S6)*: the writer's lines (`marks::layout`, shared: the measure, the wrap, the transform's check and the pens' range, the baselines and the missing glyph's frame), in the face the writer chooses (`draw::note_face`, from the faces a conversion makes; a picture page opens them only when it has a note), each glyph's outline read unhinted by skrifa and filled black, its anti-aliased coverage blended by r() (§13.5); a unit is put where the PDF puts it, `u × 0.072` points through the node's transform as the PDF gets it, then dpi / 72 pixels a point of the canvas (the page's dpi on a picture page, d on a vector page); a missing glyph with a frame is the frame (even-odd), its character has no ink. Which text is drawn is the writer's order (§3c "Drawing"): a fill left out, a text the reader cut, a number of the transform out of range, an earlier cap passed (with a character), the page's 50,000 characters (this and every later note's), no face, no memory, the pens out of range: left out; a scale of 0 hides it (`Nothing`); a text no line of which holds a character leaves the fill's outcome; a page is drawn as if alone, so the file's characters and blank fonts are not carried (a missing glyph is not placed in a blank font: it has no ink). The list's paths are built by the `PathBuilder` krilla uses; a test holds every segment of the list's paths unchanged through it (§9).
@@ -560,9 +568,10 @@ alone, like `--version`: anything else with it is exit 2; a stdout that cannot b
 what it takes, what it makes and which checks of RENEW's DESIGN §4 apply to it.
 
 ```json
-{ "contract": 1, "tool": "mdi-convert", "version": "0.2.0",
+{ "contract": 1, "tool": "mdi-convert", "version": "0.3.0",
   "input":  { "magic_hex": ["45502a00"], "name": "MDI document", "extensions": ["mdi"] },
   "output": { "extension": "pdf", "name": "PDF" },
+  "as_earlier": true,
   "checks": [
     { "id": "C1", "name": "Every drawing known", "scope": "page", "evidence": "report: pages[].unsupported, pages[].unkeyed, pages[].marks", "fail": "page {page}: something on the page was left out or may be drawn wrongly" },
     { "id": "C2", "name": "Text in = text out", "scope": "page", "evidence": "report: pages[].emf_text, pages[].marks.notes; renew: compared with the PDF's text (PDFKit)", "fail": "page {page}: text differs from the original" },
@@ -575,6 +584,7 @@ what it takes, what it makes and which checks of RENEW's DESIGN §4 apply to it.
 
 It is written on one line, with a newline at the end; the keys and their order are as above. `magic_hex`
 is the bytes a file starts with (`45 50 2a 00`, the header of MDI-FORMAT, "EP*" and a zero), in lower-case hex.
+`as_earlier` says that `--as-earlier` is taken (§4.1).
 `{page}` in `fail` is replaced by the caller with the page's number. `scope` is `page` or `file`. The
 meanings of the checks are RENEW's DESIGN §4; the wording here is the words a person reads *(Claude's call)*.
 
@@ -584,7 +594,7 @@ JSON, UTF-8. `report_version` changes whenever a caller would need to change. Ve
 
 ```json
 {
-  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.2.0",
+  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.3.0",
   "input": { "bytes": 123456, "sha256": "…" },
   "result": "converted",
   "font_search": { "files": 378, "cut": false }, "modi_text_cut": [],
@@ -707,6 +717,23 @@ are deflated; no title and no language are written. **Picture pages, checked fro
   standard library knows UTC only; the local zone would need the C library or a reader of the zone files, which a container on the NAS often lacks. A viewer shows
   the moment in the reader's own zone. Where the conversion moment stands for Created, it is written the same way. The moment is taken once a
   file, to the second, and given to the writer. A clock before 1970 or after 9999 gives that end. In XMP the offset is `+00:00`; in Info krilla writes it as `Z`, the same zone.
+- **The moment of an earlier output** (`--as-earlier`, §4.1). What varies between two runs over one input is the moment
+  alone: Modified, Created where the MDI has no date, and the PDF's `/ID`, a hash of the rest (measured 2026-12-23: 35 of
+  35 local files, each converted twice within one second, gave identical PDFs). That file is as hostile as the input. *(Claude's calls below.)*
+  - **Which file is read:** a regular file, looked up without following a link, opened without following one and
+    without waiting for a FIFO's writer, and checked again on the opened handle; of at most 256 MiB, by its length and
+    by the bytes read. It is read in pieces of 64 KiB, each searched and dropped, never held whole. (On a system whose flag
+    against links is not known to us, none of those released for, the look-up before the open is all there is.)
+  - **What is looked for** is what our writer writes and nothing else: `/ModDate(D:`, 14 digits (`YYYYMMDDHHMMSS`), `Z)`,
+    with a day the Gregorian calendar has, a time from 00:00:00 to 23:59:59 and a year from 1970 to 9999, the range the moment has.
+    The PDF is not parsed.
+  - **Every `/ModDate` in the file counts:** each must have that form, and all must name one moment. One of another form (a zone,
+    a space, 30 February, cut off by the file's end, `/ModDate` as the start of a longer name) makes the file unusable, even beside a good one:
+    our writer writes one, so such a file is not as our writer left it. For the same reason a PDF whose Creator holds the text
+    `/ModDate` gives no moment.
+  - **Anything else gives the clock:** no such file, a link, a directory, a FIFO, too large, a read that fails, no `/ModDate`, two moments.
+    A moment taken from a file that is not ours does no harm: it is a date someone could have set the clock to, and the
+    caller compares the bytes.
 - **krilla 0.8.2 cannot write this** (probe): it has one date, written to both Created and Modified,
   and writes a missing zone as `Z` (UTC), which would claim a local time is UTC.
   *(Claude's call)* mdi-convert carries a small patch of krilla (§9's list), built from a pinned copy,
@@ -773,6 +800,7 @@ share (MDI-FORMAT §8). No cap refuses any of the share's 448 files (counted 202
 | What | Cap | Seen |
 |---|---|---|
 | Input file | 2 GiB | 122 631 488 bytes (share) |
+| The earlier output of `--as-earlier` | 256 MiB, read 64 KiB at a time; a larger one is not used, never a refusal (§6.2) | |
 | Pages | 10 000 | 461 (share) |
 | IFD entries, per page | 1 000 | 23 |
 | Resolution (tags 282, 283) | 50 to 2400 dpi | 96 to 600 (share; 600 on 1 vector page) |
@@ -1049,6 +1077,10 @@ The process never panics on input; a panic is a bug (exit 1). A time limit is th
 - **Hostile input:** every file cut short at every IFD and strip boundary, every header byte flipped,
   strip header and zlib stream damaged, random record sizes and counts: each ends refused or converted
   with the damage reported, never a panic, never past a §8 cap.
+- **An earlier output** (§6.2, `tests/as_earlier.rs`): a PDF of our own gives its bytes again a second or more later, with and without
+  tag 306, and other bytes without the option; each file that gives no moment (every malformed form, two moments, a form cut by the
+  file's end, a directory, a link, a FIFO, over the cap, a read that fails) gives the clock's, exit 0 and nothing said; a form
+  is found wherever the pieces cut it.
 - **Reference renders** (development only, never shipped): LibreOffice draws the same EMF pages.
   Recipe that works (2026-11-22, arm64):
   `docker run -d --name mdi-lo -v <dir>:/w alpine:3.20 sleep 3600`, then
