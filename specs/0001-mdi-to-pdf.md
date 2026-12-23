@@ -571,6 +571,7 @@ what it takes, what it makes and which checks of RENEW's DESIGN §4 apply to it.
 { "contract": 1, "tool": "mdi-convert", "version": "0.2.0",
   "input":  { "magic_hex": ["45502a00"], "name": "MDI document", "extensions": ["mdi"] },
   "output": { "extension": "pdf", "name": "PDF" },
+  "as_earlier": true,
   "checks": [
     { "id": "C1", "name": "Every drawing known", "scope": "page", "evidence": "report: pages[].unsupported, pages[].unkeyed, pages[].marks", "fail": "page {page}: something on the page was left out or may be drawn wrongly" },
     { "id": "C2", "name": "Text in = text out", "scope": "page", "evidence": "report: pages[].emf_text, pages[].marks.notes; renew: compared with the PDF's text (PDFKit)", "fail": "page {page}: text differs from the original" },
@@ -583,6 +584,7 @@ what it takes, what it makes and which checks of RENEW's DESIGN §4 apply to it.
 
 It is written on one line, with a newline at the end; the keys and their order are as above. `magic_hex`
 is the bytes a file starts with (`45 50 2a 00`, the header of MDI-FORMAT, "EP*" and a zero), in lower-case hex.
+`as_earlier` says that `--as-earlier` is taken (§4.1).
 `{page}` in `fail` is replaced by the caller with the page's number. `scope` is `page` or `file`. The
 meanings of the checks are RENEW's DESIGN §4; the wording here is the words a person reads *(Claude's call)*.
 

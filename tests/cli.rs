@@ -154,7 +154,15 @@ fn describe_prints_one_json_document_and_exits_0() {
     let d = json::parse(&out.stdout).expect("JSON");
     assert_eq!(
         d.keys(),
-        ["contract", "tool", "version", "input", "output", "checks"]
+        [
+            "contract",
+            "tool",
+            "version",
+            "input",
+            "output",
+            "as_earlier",
+            "checks"
+        ]
     );
     assert_eq!(d.get("contract").u64(), 1);
     assert_eq!(d.get("tool").str(), "mdi-convert");
@@ -162,6 +170,7 @@ fn describe_prints_one_json_document_and_exits_0() {
     assert_eq!(d.get("input").get("magic_hex").arr()[0].str(), "45502a00");
     assert_eq!(d.get("input").get("extensions").arr()[0].str(), "mdi");
     assert_eq!(d.get("output").get("extension").str(), "pdf");
+    assert_eq!(*d.get("as_earlier"), json::Value::Bool(true));
     let ids: Vec<&str> = d
         .get("checks")
         .arr()
@@ -414,7 +423,7 @@ fn usage_faults_are_exit_2_before_anything_is_read_or_written() {
     let d = Dir::new("usage");
     let input = d.put("in.mdi", &good_file());
     let (output, report) = (d.path("out.pdf"), d.path("rep.json"));
-    let faults: [Vec<&Path>; 5] = [
+    let faults: [Vec<&Path>; 7] = [
         vec![&input],
         vec![Path::new("--report"), &report, &input, &report],
         vec![
@@ -427,6 +436,15 @@ fn usage_faults_are_exit_2_before_anything_is_read_or_written() {
         ],
         vec![Path::new("render"), &input, &output],
         vec![Path::new("--report=x"), &input, &output],
+        vec![&input, &output, Path::new("--as-earlier")],
+        vec![
+            Path::new("--as-earlier"),
+            &input,
+            Path::new("--as-earlier"),
+            &input,
+            &input,
+            &output,
+        ],
     ];
     for args in &faults {
         let out = run_os(args);
@@ -720,6 +738,7 @@ fn render_usage_faults_are_exit_2_one_a_row_and_nothing_is_read_or_written() {
         vec!["--page", "1", "--dpi", "300", "--dpi", "300", i, o],
         vec!["--page", "1", "--dpi", "300", "--report", "r.json", i, o],
         vec!["--page", "1", "--dpi", "300", "--creator", "x", i, o],
+        vec!["--page", "1", "--dpi", "300", "--as-earlier", "x", i, o],
         vec!["--page", "1", "--dpi", "300", "--page=1", i, o],
         vec!["--page", "1", "--dpi", "300", i],
         vec!["--page", "1", "--dpi", "300", i, o, o],
