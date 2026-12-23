@@ -1,6 +1,6 @@
 # STATE
 
-**Phase:** 0.2.0 released (`mdi-convert-0.2.0-40f4d6ec87f1`, dist `5e5ff8b`); every kind decoded; all 509 local MDI files pass the media tests (2026-12-10).
+**Phase:** 0.3.0 released (`mdi-convert-0.3.0-f6c50945327e`, dist `7a0053a`, 2026-12-23); every kind decoded; all 509 local MDI files pass the media tests (2026-12-10).
 Licence `MIT OR Apache-2.0` from 0.1.1 (9Reg, 2026-12-13: the same for mdi-convert, fpx-convert and spake2p);
 0.1.0 was private. Third-party notices are a build step, Claude's to decide (spec 0003 §9, §12).
 
@@ -13,9 +13,6 @@ write-beside on a NAS share; `render` (§4.2), one page to a PNG; the whole-file
 
 ## Next
 
-0. **0.3.0:** `--as-earlier`, the moment of an earlier output (spec 0001 §4.1, §6.2), for a calling app that finds an
-   output already beside an original; built on `mdi-79/as-earlier` (minor: the command line grew, spec 0002 §2). After
-   its merge: build and publish the release (spec 0002 §2), then RENEW pulls it.
 1. Before a public release of the sources: the README's Sources section is the public list; `specs/SOURCES.md` is
 authoritative (each source in `PROVENANCE.md` first).
 
