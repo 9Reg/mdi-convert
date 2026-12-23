@@ -39,7 +39,7 @@ self-documenting: run it with `--help`.
 
 ## Status
 
-The current version is 0.2.0. Releases are tags named
+The current version is 0.3.0. Releases are tags named
 `mdi-convert-<version>-<12-digit commit>` on the `dist` branch, with binaries for:
 
 - macOS, Apple silicon (arm64)
