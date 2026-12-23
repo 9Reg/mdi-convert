@@ -11,8 +11,9 @@ use std::path::Path;
 use crate::date::Moment;
 use crate::open::open_without_following;
 
-/// The largest file read; a larger one gives no moment (spec 0001 §8).
-const MAX_BYTES: u64 = 256 * 1024 * 1024;
+/// The largest file read; a larger one gives no moment (spec 0001 §8). Past the largest PDF the writer
+/// makes: 2.5 GiB of streams (row "PDF output"), and what stands around them.
+const MAX_BYTES: u64 = 3 * 1024 * 1024 * 1024;
 /// The bytes asked of the file at a time.
 const PIECE: usize = 64 * 1024;
 
@@ -26,7 +27,7 @@ const FORM: usize = KEY.len() + OPEN.len() + DIGITS + CLOSE.len();
 /// The moment the PDF at `path` says it was made, when it is one that this program could have
 /// written. `None` for anything else, whatever the cause: the caller takes the clock.
 ///
-/// Only a regular file is read, of at most 256 MiB: a link is not followed, a FIFO is not waited
+/// Only a regular file is read, of at most 3 GiB: a link is not followed, a FIFO is not waited
 /// for. Every `/ModDate` in the file must be of the writer's form and name the same moment.
 #[must_use]
 pub fn moment_of(path: &Path) -> Option<Moment> {
