@@ -13,8 +13,8 @@ write-beside on a NAS share; `render` (§4.2), one page to a PNG; the whole-file
 
 ## Next
 
-0. **0.3.1:** `--as-earlier` reads an earlier PDF of up to 3 GiB (0.3.0: 256 MiB, so a large PDF was never found the same);
-   on `mdi-81/as-earlier-large`. After its merge: build and publish, then RENEW pulls it.
+0. **0.3.1 is released** (`mdi-convert-0.3.1-b541bee2e7be`, 2026-12-24): `--as-earlier` reads an earlier PDF of up to 3 GiB
+   (0.3.0: 256 MiB). RENEW pulls it on its `renew-416/mdi-0.3.1`.
 
 1. Before a public release of the sources: the README's Sources section is the public list; `specs/SOURCES.md` is
 authoritative (each source in `PROVENANCE.md` first).
