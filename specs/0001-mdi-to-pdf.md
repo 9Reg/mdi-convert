@@ -568,7 +568,7 @@ alone, like `--version`: anything else with it is exit 2; a stdout that cannot b
 what it takes, what it makes and which checks of RENEW's DESIGN §4 apply to it.
 
 ```json
-{ "contract": 1, "tool": "mdi-convert", "version": "0.3.0",
+{ "contract": 1, "tool": "mdi-convert", "version": "0.3.1",
   "input":  { "magic_hex": ["45502a00"], "name": "MDI document", "extensions": ["mdi"] },
   "output": { "extension": "pdf", "name": "PDF" },
   "as_earlier": true,
@@ -594,7 +594,7 @@ JSON, UTF-8. `report_version` changes whenever a caller would need to change. Ve
 
 ```json
 {
-  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.3.0",
+  "report_version": 2, "contract": 1, "tool": "mdi-convert", "version": "0.3.1",
   "input": { "bytes": 123456, "sha256": "…" },
   "result": "converted",
   "font_search": { "files": 378, "cut": false }, "modi_text_cut": [],
@@ -721,8 +721,8 @@ are deflated; no title and no language are written. **Picture pages, checked fro
   alone: Modified, Created where the MDI has no date, and the PDF's `/ID`, a hash of the rest (measured 2026-12-23: 35 of
   35 local files, each converted twice within one second, gave identical PDFs). That file is as hostile as the input. *(Claude's calls below.)*
   - **Which file is read:** a regular file, looked up without following a link, opened without following one and
-    without waiting for a FIFO's writer, and checked again on the opened handle; of at most 256 MiB, by its length and
-    by the bytes read. It is read in pieces of 64 KiB, each searched and dropped, never held whole. (On a system whose flag
+    without waiting for a FIFO's writer, and checked again on the opened handle; of at most 3 GiB, by its length and
+    by the bytes read: more than the largest PDF our writer makes (§8). 0.3.0 stopped at 256 MiB, and a local file's PDF has 878 537 920 bytes. It is read in pieces of 64 KiB, each searched and dropped, never held whole. (On a system whose flag
     against links is not known to us, none of those released for, the look-up before the open is all there is.)
   - **What is looked for** is what our writer writes and nothing else: `/ModDate(D:`, 14 digits (`YYYYMMDDHHMMSS`), `Z)`,
     with a day the Gregorian calendar has, a time from 00:00:00 to 23:59:59 and a year from 1970 to 9999, the range the moment has.
@@ -800,7 +800,7 @@ share (MDI-FORMAT §8). No cap refuses any of the share's 448 files (counted 202
 | What | Cap | Seen |
 |---|---|---|
 | Input file | 2 GiB | 122 631 488 bytes (share) |
-| The earlier output of `--as-earlier` | 256 MiB, read 64 KiB at a time; a larger one is not used, never a refusal (§6.2) | |
+| The earlier output of `--as-earlier` | 3 GiB (past the 2.5 GiB of "PDF output"), read 64 KiB at a time; a larger one is not used, never a refusal (§6.2) | 878 537 920 |
 | Pages | 10 000 | 461 (share) |
 | IFD entries, per page | 1 000 | 23 |
 | Resolution (tags 282, 283) | 50 to 2400 dpi | 96 to 600 (share; 600 on 1 vector page) |

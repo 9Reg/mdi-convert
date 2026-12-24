@@ -241,10 +241,10 @@ fn what_is_not_a_readable_regular_file_of_the_cap_gives_the_clock() {
     held.read_exact(&mut first).expect("what is in it");
     assert_eq!(first, FORM, "the FIFO was read");
 
-    // One byte over 256 MiB, all but the form a hole.
+    // One byte over 3 GiB, all but the form a hole.
     let large = d.put("large", FORM);
     let file = fs::File::options().write(true).open(&large).expect("open");
-    file.set_len(256 * 1024 * 1024 + 1).expect("a hole");
+    file.set_len(3 * 1024 * 1024 * 1024 + 1).expect("a hole");
     clock(&large, "large-out");
 
     // Root reads it all the same, so only where the mode holds.
