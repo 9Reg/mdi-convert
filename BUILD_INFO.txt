@@ -1,5 +1,5 @@
-mdi-convert 0.3.0
-commit          f6c50945327edba454bada6c42af163b251a5183
+mdi-convert 0.3.1
+commit          b541bee2e7bea3dad89242b9dcdc3c41ed4d79dc
 
 Toolchain (each checked against its pin):
   rustc           rustc 1.98.1 (48a229cea 2026-09-01)
@@ -8,9 +8,9 @@ Toolchain (each checked against its pin):
   cargo-zigbuild  0.23.4
 
 Binaries:
-  mdi-convert/macos-arm64/mdi-convert  aarch64-apple-darwin  sha256 2d09b070b4fba725b4500d51afbce8e39971108d7461f208292d15a1e988d321
-  mdi-convert/linux-x86-64/mdi-convert  x86_64-unknown-linux-musl  sha256 4ee2f15add01dd1fa3bce8c932f5abd415005809ec3516e6cd951fbf7c0f9f48
-  mdi-convert/linux-arm64/mdi-convert  aarch64-unknown-linux-musl  sha256 75fa41c05a0b2f8e638a9ce6291450077e61348e992a60db219267b0686fc315
+  mdi-convert/macos-arm64/mdi-convert  aarch64-apple-darwin  sha256 8a3bd70c974e4cc37ac27328dbad04c0ceeda74d31a8a10f3716796df621dfa5
+  mdi-convert/linux-x86-64/mdi-convert  x86_64-unknown-linux-musl  sha256 147eb84ef88a59ed7104f4cc666d45f890612e28f0f7b8a94f23112c48a45c81
+  mdi-convert/linux-arm64/mdi-convert  aarch64-unknown-linux-musl  sha256 62f04de8177ada7ba34333c795fbe7befcd00d23372ac85e36a47ed4a7d7c288
 
 Link evidence (spec 0003 §6): zig's final link, replayed, gave a byte-identical binary.
 Linux: no dynamic section (readelf -d); ld.lld replayed with -Map; the map's per-input

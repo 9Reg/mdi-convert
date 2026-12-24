@@ -1,4 +1,4 @@
-mdi-convert	0.3.0 (statically linked)	MIT OR Apache-2.0	macos-arm64	5ba7879db05f0bd86edd2fd65100b8833c8a7358e3475a0b0d7237c0f4c16d97	mdi-convert-0.3.0-f6c50945327e.tar.gz
+mdi-convert	0.3.1 (statically linked)	MIT OR Apache-2.0	macos-arm64	5d15314ebbb9cdf2b716373f7c007aabe0487ba9d4864295e0fdb56eb409cc53	mdi-convert-0.3.1-b541bee2e7be.tar.gz
 krilla	0.8.2 with krilla-0.8.2.patch (statically linked)	MIT OR Apache-2.0	macos-arm64	849e2a3bf7c47d2028cf76e78e008e33ac37dbff44b3265d9101eed6874330ca	krilla-0.8.2-patched.tar.gz
 Compact ICC Profiles (in krilla)	as in krilla 0.8.2 (statically linked)	CC0-1.0	macos-arm64	849e2a3bf7c47d2028cf76e78e008e33ac37dbff44b3265d9101eed6874330ca	krilla-0.8.2-patched.tar.gz
 Liberation Fonts	2.1.5 (statically linked)	OFL-1.1	macos-arm64	7191c669bf38899f73a2094ed00f7b800553364f90e2637010a69c0e268f25d0	url:https://github.com/liberationfonts/liberation-fonts/files/7261482/liberation-fonts-ttf-2.1.5.tar.gz
